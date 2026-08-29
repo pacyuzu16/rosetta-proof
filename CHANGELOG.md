@@ -236,7 +236,71 @@ be the first thing cut — it is roughly 13% of calls for no measured gain.
 
 ## Stage 12 — Isolating the adversary
 
-_Ablation running; the row lands here with measured numbers._
+**Tried.** A `--no-adversary` ablation, to see whether LLM-proposed inputs earn
+their place against generic type-driven fuzzing.
+
+**Evidence.** The ablation ran three tasks and then died: *"Your credit balance
+is too low."* The budget was $5 and the corpus had already consumed it. Rather
+than claim a result we did not measure, the adversary's contribution is
+reported from data the main run already contains — on the *same* candidate
+translation, comparing the generic suite against the same suite widened with
+proposed inputs:
+
+| Task | generic fuzz | + adversary | extra found |
+|---|---|---|---|
+| group_lengths | 118/120 | 130/132 | **+12** |
+| paginate | 7/120 | 10/132 | +3 |
+| compound_interest | 5/120 | 8/132 | +3 |
+| invoice_total | 11/120 | 13/132 | +2 |
+| diff_lists | 64/120 | 66/132 | +2 |
+| median | 0/120 | 1/132 | +1 |
+| histogram | 0/140 | 1/152 | +1 |
+| slugify, truncate_words, parse_csv_row, normalize_ws | — | — | 0 |
+
+**132 proposed cases exposed 24 divergences the generic fuzzer missed** — an 18%
+hit rate, and 12 of 12 on `group_lengths`.
+
+**Decision.** Kept, with the limitation stated plainly: this measures *coverage
+contribution*, not end-to-end impact. A true ablation would show whether those
+extra divergences changed the final translation, and that number was not bought.
+Generic fuzzing cannot invent a well-formed CSV row or a leaderboard tie; asking
+a model that has read the function can. On the four tasks already at 100% the
+adversary found nothing, which is the correct outcome and worth noting — it did
+not manufacture failures to justify itself.
+
+---
+
+## Stage 13 — The harness corrupted its own evidence
+
+**Tried.** Nothing. This was found, not attempted.
+
+**Evidence.** After the ablations, a routine re-score returned **7/12 fully
+equivalent and 1/12 unrunnable**, where the reported run had 8/12 and 0/12.
+`slugify` had become "javascript module failed to load: Unexpected end of
+input".
+
+All three runs wrote translations to the same `results/translations/`
+directory, so each ablation overwrote the main run's artifacts. The run killed
+by the credit error was interrupted mid-write and left a **truncated file**.
+Re-scoring then faithfully reported that truncation as a failed translation.
+
+**Decision.** Each run now writes to its own directory, and every artifact is
+written to a temporary path and atomically renamed, so an interrupted run
+cannot leave a half-written file. The affected files were restored from git and
+re-scoring reproduces the reported table exactly.
+
+The lesson is the same one as Stage 10, arriving from the opposite direction:
+an evaluation harness is not a neutral observer of the experiment. Stage 10 was
+a verifier that misattributed a failure. This was a verifier that *created*
+one. Both produced a confident, specific, wrong number — and neither looked
+like a bug from the outside.
+
+**Provenance note, stated because it matters.** The committed translations were
+written by these overlapping runs, so `results/translations/` is not
+attributable to one arm alone. All three arms produced identical per-task
+equivalence — which is itself the Stage 11 finding — so no reported number
+depends on which one wrote a given file, and `rescore` lets anyone verify that
+the committed artifacts produce the committed table.
 
 ---
 

@@ -43,6 +43,20 @@ RESULTS = ROOT / "results"
 DEV_SEED = 7
 EVAL_SEED = 1234
 
+_REPLAY_HINT = """
+To reproduce the reported result without an API key, use:
+
+    python3 -m rosetta_proof.cli rescore
+
+That re-executes all 1,560 cases against the committed translations and
+regenerates the full metrics table offline.
+
+Replaying the *agent loop* additionally needs cache entries recorded against
+the current divergence classifier. Some were invalidated by the Stage 10 fix
+(see CHANGELOG), which changed how a divergence is described and therefore
+what the repair agent was shown. The cache is keyed on the exact request, so
+it goes stale in storage rather than silently serving the wrong thing."""
+
 
 def _fmt_pct(x: float) -> str:
     return f"{x*100:.1f}%"
@@ -51,6 +65,14 @@ def _fmt_pct(x: float) -> str:
 def cmd_demo(args) -> int:
     import subprocess
     return subprocess.call([sys.executable, str(ROOT / "tests" / "demo_classics.py")])
+
+
+def _run_label(args) -> str:
+    if getattr(args, "no_memory", False):
+        return "nomemory"
+    if getattr(args, "no_adversary", False):
+        return "noadversary"
+    return "main"
 
 
 def cmd_trace(args) -> int:
@@ -129,8 +151,11 @@ def cmd_rescore(args) -> int:
         entry = {"task": tid, "difficulty": t["difficulty"], "domain": t["domain"],
                  "why_hard": t["why_hard"], "rounds": [], "lessons_learned": [],
                  "baseline_wall_s": 0.0, "advanced_wall_s": 0.0, "advanced_cost_usd": 0.0}
+        base = RESULTS / "translations"
+        if args.label != "main":
+            base = base / args.label
         for arm in ("baseline", "advanced"):
-            js = RESULTS / "translations" / arm / f"{tid}.mjs"
+            js = base / arm / f"{tid}.mjs"
             if not js.exists():
                 print(f"  missing {js}"); return 2
             entry[arm] = probe(py, js, spec, seed=EVAL_SEED).to_dict()
@@ -155,9 +180,15 @@ def cmd_eval(args) -> int:
     client = ModelClient(model=args.model, mode=args.mode, effort=args.effort)
     memory = PitfallMemory(enabled=not args.no_memory)
 
+    # Each arm writes to its own directory. Sharing one directory let an
+    # ablation overwrite the main run's artifacts, and a run killed mid-write
+    # left a truncated module behind -- which re-scoring then reported as a
+    # failed translation. The harness was corrupting its own evidence.
+    label = _run_label(args)
+    out_dir = RESULTS / "translations" if label == "main" else RESULTS / "translations" / label
     for sub in ("baseline", "advanced"):
-        (WORK / sub).mkdir(parents=True, exist_ok=True)
-        (RESULTS / "translations" / sub).mkdir(parents=True, exist_ok=True)
+        (WORK / label / sub).mkdir(parents=True, exist_ok=True)
+        (out_dir / sub).mkdir(parents=True, exist_ok=True)
 
     rows, traces = [], {}
     started = time.time()
@@ -173,9 +204,9 @@ def cmd_eval(args) -> int:
         try:
             b_js, b_trace = translate_baseline(client, source, tid)
         except CacheMiss as e:
-            print(f"\n{e}")
+            print(f"\n{e}\n{_REPLAY_HINT}")
             return 2
-        b_path = WORK / "baseline" / f"{tid}.mjs"
+        b_path = WORK / label / "baseline" / f"{tid}.mjs"
         b_path.write_text(b_js, encoding="utf-8")
         b_report = probe(py, b_path, spec, seed=EVAL_SEED)
         b_time = time.time() - t0
@@ -183,18 +214,23 @@ def cmd_eval(args) -> int:
         # --- advanced arm --------------------------------------------------
         t1 = time.time()
         try:
-            adv = translate_advanced(client, source, spec, py, WORK / "advanced",
+            adv = translate_advanced(client, source, spec, py, WORK / label / "advanced",
                                      memory, task_id=tid, max_rounds=args.max_rounds,
                                      seed=DEV_SEED, use_adversary=not args.no_adversary)
         except CacheMiss as e:
-            print(f"\n{e}")
+            print(f"\n{e}\n{_REPLAY_HINT}")
             return 2
-        a_path = WORK / "advanced" / f"{tid}.mjs"
+        a_path = WORK / label / "advanced" / f"{tid}.mjs"
         a_report = probe(py, a_path, spec, seed=EVAL_SEED)
         a_time = time.time() - t1
 
+        # Write atomically: a run killed mid-write must not leave a half file
+        # that later re-scores as a broken translation.
         for sub, js in (("baseline", b_js), ("advanced", adv.final_js)):
-            (RESULTS / "translations" / sub / f"{tid}.mjs").write_text(js, encoding="utf-8")
+            dest = out_dir / sub / f"{tid}.mjs"
+            tmp = dest.with_suffix(".mjs.partial")
+            tmp.write_text(js, encoding="utf-8")
+            tmp.replace(dest)
 
         rows.append({
             "task": tid, "difficulty": t["difficulty"], "domain": t["domain"],
@@ -328,6 +364,7 @@ def main(argv=None) -> int:
     rs.add_argument("--max-rounds", type=int, default=0)
     rs.add_argument("--no-memory", action="store_true")
     rs.add_argument("--no-adversary", action="store_true")
+    rs.add_argument("--label", default="main", help="which run's translations to score")
     rs.set_defaults(fn=cmd_rescore)
 
     args = p.parse_args(argv)

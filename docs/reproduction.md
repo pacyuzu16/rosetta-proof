@@ -61,20 +61,39 @@ Expect four functions, a table of divergence classes, and the smallest input
 that exposes each bug — including `top_n([10, 9, 1, 100, 2], 3)` returning
 `100` in Python and `9` in JavaScript.
 
-### 4b. The main result — replay, no key, $0
+### 4b. The main result — no key, $0
+
+```bash
+python3 -m rosetta_proof.cli rescore
+```
+
+Re-executes all 1,560 cases against the translations committed under
+`results/translations/`, re-runs every comparison locally, and regenerates the
+metrics table into `results/rescored.json`. Roughly **30 seconds**, fully
+deterministic, no network.
+
+This is the path that reproduces the reported numbers.
+
+### 4b-ii. Replaying the agent loop — no key, $0, partial
 
 ```bash
 python3 -m rosetta_proof.cli eval --mode replay
 ```
 
-Reads every model response from `traces/cache/` and re-runs all execution and
-comparison locally. Produces the metrics table and rewrites `results/run.json`.
-Runtime is dominated by subprocess launches, roughly **1–2 minutes** for the
-full corpus.
+Serves model responses from `traces/cache/` instead of calling the API.
 
-If this reports a cache miss, the prompts have changed since the cache was
-recorded — the cache is keyed on the exact request, so it can go stale in
-storage but never in meaning.
+**This currently stops on a cache miss at `lesson:invoice_total`, and that is
+expected.** The divergence classifier was corrected after the recorded run
+(CHANGELOG Stage 10, boundary-precision attribution). That changed how a
+divergence is *described*, which changed the text shown to the repair and
+lesson agents, which changed their cache keys. The cache is keyed on the exact
+request, so it goes stale in storage rather than silently serving a response to
+a different question.
+
+Re-recording it costs roughly $2 of tokens; the project budget was exhausted
+first. The reported result does not depend on it — `rescore` reproduces every
+number offline, and `traces/cache/` still contains all 80 recorded calls for
+inspection.
 
 ### 4c. Re-recording live — needs a key, costs money
 

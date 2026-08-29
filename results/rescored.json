@@ -118,8 +118,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.07806945999982418,
-        "js_wall_s": 0.13347184799977185,
+        "py_wall_s": 0.10525884800063068,
+        "js_wall_s": 0.16489613800058578,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -149,8 +149,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.07823534999988624,
-        "js_wall_s": 0.12479982100012421,
+        "py_wall_s": 0.11435511399940879,
+        "js_wall_s": 0.1601736049997271,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -226,8 +226,8 @@
             ]
           }
         ],
-        "py_wall_s": 0.08070477999990544,
-        "js_wall_s": 0.122234140999808,
+        "py_wall_s": 0.1365008080001644,
+        "js_wall_s": 0.16542291999940062,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -259,8 +259,8 @@
             ]
           }
         ],
-        "py_wall_s": 0.0803552489996946,
-        "js_wall_s": 0.11489560699965295,
+        "py_wall_s": 0.11590321699986816,
+        "js_wall_s": 0.14972554999985732,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -287,8 +287,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.07562600800019936,
-        "js_wall_s": 0.10833272999980181,
+        "py_wall_s": 0.10343537800054037,
+        "js_wall_s": 0.14071485600015876,
         "infra_error": "javascript module failed to load: Cannot find package 'core-js' imported from /Users/pacyuzu/Documents/Frontier Engineering Challenge 2026/rosetta-proof/results/translations/baseline/slugify.mjs",
         "seed": 1234,
         "mode": "pragmatic",
@@ -304,8 +304,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.07718254900009924,
-        "js_wall_s": 0.11388758399971266,
+        "py_wall_s": 0.08643868499984819,
+        "js_wall_s": 0.1306875990003391,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -335,8 +335,8 @@
           "error_family": 1
         },
         "first_failures": [],
-        "py_wall_s": 0.07892831500021202,
-        "js_wall_s": 0.11310413899991545,
+        "py_wall_s": 0.09270134300004429,
+        "js_wall_s": 0.1388171050002711,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -355,8 +355,8 @@
           "error_family": 1
         },
         "first_failures": [],
-        "py_wall_s": 0.07654093900009684,
-        "js_wall_s": 0.11279438700012179,
+        "py_wall_s": 0.0955343499999799,
+        "js_wall_s": 0.2993630880000637,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -431,8 +431,8 @@
             ]
           }
         ],
-        "py_wall_s": 0.08203697999988435,
-        "js_wall_s": 0.11178088099995875,
+        "py_wall_s": 0.17305346800003463,
+        "js_wall_s": 0.19411970700002712,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -452,8 +452,8 @@
           "dict_key_order": 81
         },
         "first_failures": [],
-        "py_wall_s": 0.08155666199991174,
-        "js_wall_s": 0.11427460999993855,
+        "py_wall_s": 0.13522749200001272,
+        "js_wall_s": 0.1407568300001003,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -480,8 +480,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.07365759200001776,
-        "js_wall_s": 0.11183519700034594,
+        "py_wall_s": 0.08761898299962922,
+        "js_wall_s": 0.123367584999869,
         "infra_error": "javascript module failed to load: export 'truncate_words' is not a function",
         "seed": 1234,
         "mode": "pragmatic",
@@ -497,8 +497,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.07352215499986414,
-        "js_wall_s": 0.11036504199955743,
+        "py_wall_s": 0.09296100799929263,
+        "js_wall_s": 0.14025977399978728,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -539,8 +539,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.12332054699982109,
-        "js_wall_s": 0.1343156610000733,
+        "py_wall_s": 0.17456184799993935,
+        "js_wall_s": 0.16742823500044324,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -559,8 +559,8 @@
           "error_family": 90
         },
         "first_failures": [],
-        "py_wall_s": 0.12411741699997947,
-        "js_wall_s": 0.1379920099998344,
+        "py_wall_s": 0.143928197000605,
+        "js_wall_s": 0.15642390500033798,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -619,8 +619,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.07623060200012333,
-        "js_wall_s": 0.11701196400008484,
+        "py_wall_s": 0.09723815600045782,
+        "js_wall_s": 0.13438761799989152,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -649,8 +649,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.08303771000009874,
-        "js_wall_s": 0.11385371400001532,
+        "py_wall_s": 0.09559451899986016,
+        "js_wall_s": 0.1397850949997519,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -699,8 +699,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.08814270499988197,
-        "js_wall_s": 0.11756878200003484,
+        "py_wall_s": 0.12259364400051709,
+        "js_wall_s": 0.26626011899952573,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -738,8 +738,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.08831774800000858,
-        "js_wall_s": 0.12248223699998562,
+        "py_wall_s": 0.14401868200002355,
+        "js_wall_s": 0.16407257499940897,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -768,8 +768,8 @@
           "int_vs_float": 453
         },
         "first_failures": [],
-        "py_wall_s": 0.09004484499973842,
-        "js_wall_s": 0.11977392199969472,
+        "py_wall_s": 0.142546427000525,
+        "js_wall_s": 0.16500898499998584,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -787,8 +787,8 @@
           "int_vs_float": 453
         },
         "first_failures": [],
-        "py_wall_s": 0.09000900099999853,
-        "js_wall_s": 0.11916968500008807,
+        "py_wall_s": 0.13661645899992436,
+        "js_wall_s": 0.19313118500031123,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -817,8 +817,8 @@
           "error_family": 2
         },
         "first_failures": [],
-        "py_wall_s": 0.07622897800001738,
-        "js_wall_s": 0.10911615900022298,
+        "py_wall_s": 0.12164880399996036,
+        "js_wall_s": 0.15486071000032098,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -836,8 +836,8 @@
           "error_family": 2
         },
         "first_failures": [],
-        "py_wall_s": 0.07506435799996325,
-        "js_wall_s": 0.11074102600014157,
+        "py_wall_s": 0.10012000599999737,
+        "js_wall_s": 0.14162947900058498,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -875,8 +875,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.07507967999981702,
-        "js_wall_s": 0.10918646099980833,
+        "py_wall_s": 0.12300202100050228,
+        "js_wall_s": 0.1848071220001657,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -892,8 +892,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.07371412599968608,
-        "js_wall_s": 0.10823709700025574,
+        "py_wall_s": 0.12169076499958464,
+        "js_wall_s": 0.20588931000020239,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",

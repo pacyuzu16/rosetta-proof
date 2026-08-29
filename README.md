@@ -194,22 +194,52 @@ A frontier model is far better at this than the premise assumed. The failures
 are not where a human would predict them, which is precisely the argument for
 measuring instead of reviewing.
 
-### Ablation: does the learned memory earn its place?
+### Ablations: which components earned their place?
 
-<!-- FILL: no-memory arm -->
-__Running.__
+**The learned pitfall library did not.** The `--no-memory` arm is *identical on
+all 12 tasks* — same equivalence, same silent rate, same 8/12 fully equivalent,
+same 0/12 unrunnable. The runs genuinely diverged (round counts differ; the
+cache holds separate `mem=True`/`mem=False` translations for 11 tasks) and
+still converged to the same place.
+
+Memory and verification are **substitutes here, not complements**, and
+verification wins because its evidence is *specific*. A generic lesson carried
+from `paginate` is strictly weaker than the concrete failing case from the task
+in front of you. Once the repair loop supplies the second, the first is
+redundant. The capability stays in the code; the claim is withdrawn. Optimising
+for cost, the librarian would be the first thing cut — 13% of calls, no
+measured gain.
+
+**The adversary did.** Its `--no-adversary` ablation was cut short when the $5
+budget ran out, so its contribution is reported from the main run instead: on
+the same candidate translation, **132 proposed cases exposed 24 divergences the
+generic fuzzer missed** (18% hit rate; 12 of 12 on `group_lengths`). That
+measures coverage, not end-to-end impact — the stronger number was not bought,
+and is not claimed. See CHANGELOG Stage 12.
+
+**What actually produced the gain** is the verification loop: execute both
+implementations, classify every difference, show the repairer real failing
+cases, and accept a repair only when measured equivalence improves.
 
 ## Reproducing this
 
-See **[docs/reproduction.md](docs/reproduction.md)**. Short version: it needs
-Python and Node, nothing else — no Docker, no services. Every model response
-used to produce the results is committed under `traces/cache/`, so:
+See **[docs/reproduction.md](docs/reproduction.md)**. It needs Python and Node,
+nothing else — no Docker, no services, no network.
 
 ```bash
-python -m rosetta_proof.cli eval --mode replay
+python3 -m rosetta_proof.cli demo      # the core claim, ~2s, no key
+python3 -m rosetta_proof.cli rescore   # the full results table, no key, $0
 ```
 
-reproduces the exact numbers with **no API key and no cost**.
+`rescore` re-executes all 1,560 cases against the committed translations and
+regenerates every number in the table above. It is fully deterministic.
+
+`eval --mode replay` replays the agent loop itself from the committed response
+cache. It works for the calls whose cache entries match the current code, but
+some were invalidated when the divergence classifier was corrected (CHANGELOG
+Stage 10) — the cache is keyed on the exact request, so it goes stale in
+storage rather than quietly serving the wrong thing. Re-recording it needs a
+key and roughly $2 of tokens, which the project budget did not stretch to.
 
 ## Layout
 
