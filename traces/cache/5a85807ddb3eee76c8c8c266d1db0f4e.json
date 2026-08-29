@@ -1,0 +1,24 @@
+{
+  "key": "5a85807ddb3eee76c8c8c266d1db0f4e",
+  "tag": "baseline:diff_lists",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:09:49Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef diff_lists(a, b):\n    \"\"\"What is only in a, only in b, and in both -- each deduplicated and sorted.\"\"\"\n    sa, sb = set(a), set(b)\n    return {\"only_a\": sorted(sa - sb), \"only_b\": sorted(sb - sa), \"both\": sorted(sa & sb)}\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nexport function diff_lists(a, b) {\n    const sa = new Set(a);\n    const sb = new Set(b);\n    const only_a = [...sa].filter((x) => !sb.has(x));\n    const only_b = [...sb].filter((x) => !sa.has(x));\n    const both = [...sa].filter((x) => sb.has(x));\n    const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);\n    return {\n        only_a: only_a.sort(cmp),\n        only_b: only_b.sort(cmp),\n        both: both.sort(cmp),\n    };\n}\n```",
+    "input_tokens": 180,
+    "output_tokens": 212,
+    "latency_s": 6.353,
+    "stop_reason": "end_turn"
+  }
+}

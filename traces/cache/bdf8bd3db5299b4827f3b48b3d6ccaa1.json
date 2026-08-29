@@ -1,0 +1,24 @@
+{
+  "key": "bdf8bd3db5299b4827f3b48b3d6ccaa1",
+  "tag": "baseline:group_lengths",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:05:04Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef group_lengths(words):\n    \"\"\"Map word length -> the words of that length, in first-seen order.\"\"\"\n    groups = {}\n    for w in words:\n        groups.setdefault(len(w), []).append(w)\n    return groups\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nexport function group_lengths(words) {\n    const groups = {};\n    for (const w of words) {\n        if (!(w.length in groups)) {\n            groups[w.length] = [];\n        }\n        groups[w.length].push(w);\n    }\n    return groups;\n}\n```",
+    "input_tokens": 146,
+    "output_tokens": 92,
+    "latency_s": 3.222,
+    "stop_reason": "end_turn"
+  }
+}

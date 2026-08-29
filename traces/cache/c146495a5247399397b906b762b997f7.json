@@ -1,0 +1,24 @@
+{
+  "key": "c146495a5247399397b906b762b997f7",
+  "tag": "translate:histogram:mem=False",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:21:36Z",
+  "request": {
+    "system": "You port Python to JavaScript for production systems.\n\nYour output is judged by differential testing: both implementations are run on\nhundreds of generated inputs and every difference in observable behaviour is a\nfailure. Matching the source line by line is worth nothing if the behaviour\ndiverges on an edge case.\n\nPreserve, exactly:\n  - the return value for every input, including its type and structure\n  - which inputs raise, and roughly why (a thrown Error where Python raises)\n  - numeric results, including sign and precision\n  - the treatment of empty, absent and boundary inputs\n\nThe two languages disagree about arithmetic, ordering, text and collections in\nways that are invisible on typical inputs. Reason about where this specific\nfunction touches those seams before you write it.\n\nUse ES module syntax. Export each function under its original name. Reply with\nJavaScript code only, in a single fenced block, with no commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\n```python\ndef histogram(values, n_buckets):\n    \"\"\"Count values into n equal-width buckets spanning min..max.\"\"\"\n    if n_buckets <= 0:\n        raise ValueError(\"n_buckets must be positive\")\n    if n_buckets > 10000:\n        raise ValueError(\"n_buckets too large\")\n    if not values:\n        return [0] * n_buckets\n    lo, hi = min(values), max(values)\n    counts = [0] * n_buckets\n    if lo == hi:\n        counts[0] = len(values)\n        return counts\n    width = (hi - lo) / n_buckets\n    for v in values:\n        idx = int((v - lo) / width)\n        if idx >= n_buckets:\n            idx = n_buckets - 1\n        counts[idx] += 1\n    return counts\n\n```\n"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nexport function histogram(values, n_buckets) {\n  if (n_buckets <= 0) {\n    throw new Error(\"n_buckets must be positive\");\n  }\n  if (n_buckets > 10000) {\n    throw new Error(\"n_buckets too large\");\n  }\n  if (!values || values.length === 0) {\n    return new Array(n_buckets).fill(0);\n  }\n  let lo = values[0];\n  let hi = values[0];\n  for (const v of values) {\n    if (v < lo) lo = v;\n    if (v > hi) hi = v;\n  }\n  const counts = new Array(n_buckets).fill(0);\n  if (lo === hi) {\n    counts[0] = values.length;\n    return counts;\n  }\n  const width = (hi - lo) / n_buckets;\n  for (const v of values) {\n    let idx = Math.trunc((v - lo) / width);\n    if (idx >= n_buckets) {\n      idx = n_buckets - 1;\n    }\n    counts[idx] += 1;\n  }\n  return counts;\n}\n```",
+    "input_tokens": 566,
+    "output_tokens": 455,
+    "latency_s": 6.726,
+    "stop_reason": "end_turn"
+  }
+}

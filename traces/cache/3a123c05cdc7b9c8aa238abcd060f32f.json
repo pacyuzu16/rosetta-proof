@@ -1,0 +1,24 @@
+{
+  "key": "3a123c05cdc7b9c8aa238abcd060f32f",
+  "tag": "lesson:median",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:49:30Z",
+  "request": {
+    "system": "You write short, transferable lessons for a code translator.\n\nA lesson is one sentence naming the trap and the fix, general enough to help on\na different function and specific enough to act on. Write nothing about the\nparticular function you just saw -- name the language behaviour.\n\nGood:  \"Array.prototype.sort() compares stringified elements by default; pass\n        (a, b) => a - b whenever sorting numbers.\"\nBad:   \"Be careful with sorting in the median function.\"\n\nReply with a JSON array of strings, at most 3. If nothing generalises,\nreply [].",
+    "messages": [
+      {
+        "role": "user",
+        "content": "These divergences were found and then fixed while translating\na Python function to JavaScript:\n\nFailing cases (one per divergence class):\n  input: [9007199254740993, 9007199254740992, 9007199254740994]\n    [int_precision] at <return>: python=9007199254740993 js=9007199254740992.0\n\nDivergence classes seen: error_type, int_precision\n\nWhat should a translator remember next time?"
+      }
+    ],
+    "max_tokens": 1500
+  },
+  "response": {
+    "text": "[\"JavaScript numbers are IEEE-754 doubles, so any Python int beyond ±2^53 silently loses precision; translate integer-valued code that can exceed that range to BigInt (and convert literals/inputs with BigInt(...) rather than Number).\",\n \"When mixing BigInt with Number in JS, arithmetic and Math.* calls throw TypeError; keep the whole numeric pipeline in one type and convert only at the boundaries.\",\n \"Python's exception types don't map automatically: explicitly throw the JS counterpart (TypeError for bad types, RangeError for out-of-range, custom Error for ValueError) so error-class behaviour matches instead of relying on whatever JS happens to throw.\"]",
+    "input_tokens": 317,
+    "output_tokens": 303,
+    "latency_s": 6.467,
+    "stop_reason": "end_turn"
+  }
+}

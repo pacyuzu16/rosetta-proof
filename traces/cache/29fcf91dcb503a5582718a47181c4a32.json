@@ -1,0 +1,24 @@
+{
+  "key": "29fcf91dcb503a5582718a47181c4a32",
+  "tag": "baseline:compound_interest",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:07:38Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef compound_interest(principal_cents, rate_bp, periods):\n    \"\"\"Compound at rate_bp basis points for n periods, staying in integer cents.\"\"\"\n    if periods < 0:\n        raise ValueError(\"periods cannot be negative\")\n    if rate_bp < 0:\n        raise ValueError(\"rate cannot be negative\")\n    if periods > 1000:\n        raise ValueError(\"periods too large\")\n    amount = principal_cents\n    for _ in range(periods):\n        amount = amount + (amount * rate_bp) // 10000\n    return amount\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nexport function compound_interest(principal_cents, rate_bp, periods) {\n    if (periods < 0) {\n        throw new Error(\"periods cannot be negative\");\n    }\n    if (rate_bp < 0) {\n        throw new Error(\"rate cannot be negative\");\n    }\n    if (periods > 1000) {\n        throw new Error(\"periods too large\");\n    }\n    let amount = principal_cents;\n    for (let i = 0; i < periods; i++) {\n        amount = amount + Math.floor((amount * rate_bp) / 10000);\n    }\n    return amount;\n}\n```",
+    "input_tokens": 255,
+    "output_tokens": 196,
+    "latency_s": 3.888,
+    "stop_reason": "end_turn"
+  }
+}

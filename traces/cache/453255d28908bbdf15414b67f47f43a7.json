@@ -1,0 +1,24 @@
+{
+  "key": "453255d28908bbdf15414b67f47f43a7",
+  "tag": "adversary:parse_csv_row",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:13:51Z",
+  "request": {
+    "system": "You design inputs that break translations.\n\nYou see a Python function that has been ported to JavaScript. Propose inputs\nmost likely to expose a behavioural difference -- think about what this\nfunction does with boundaries, empties, negatives, precision, ordering, text\nencoding and duplicate keys.\n\nReply with a JSON array only. Each element is an array of positional arguments.\nUse JSON values; write a large integer as a JSON number. No commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "```python\ndef parse_csv_row(line):\n    \"\"\"Split one CSV row, honouring double-quoted fields and \"\" escapes.\"\"\"\n    fields, cur, in_quotes, i = [], [], False, 0\n    while i < len(line):\n        ch = line[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 < len(line) and line[i + 1] == '\"':\n                    cur.append('\"')\n                    i += 2\n                    continue\n                in_quotes = False\n            else:\n                cur.append(ch)\n        elif ch == '\"':\n            in_quotes = True\n        elif ch == \",\":\n            fields.append(\"\".join(cur))\n            cur = []\n        else:\n            cur.append(ch)\n        i += 1\n    if in_quotes:\n        raise ValueError(\"unterminated quoted field\")\n    fields.append(\"\".join(cur))\n    return fields\n\n```\n\nThe generic fuzzer already covers these shapes:\nstr (boundaries, empties, unicode, 2**53)\n\nPropose up to 12 additional argument lists targeting this function's specific\nlogic. JSON array only."
+      }
+    ],
+    "max_tokens": 2000
+  },
+  "response": {
+    "text": "[[\"\\\"\\\"\"],[\"\\\"\\\"\\\"\\\"\"],[\"a,\\\"b\\\"\\\"c\\\",d\"],[\"\\\"unterminated\"],[\"\"],[\",\"],[\"\\\"\\\",\"],[\"a\\\"b\\\"c\"],[\"\\\"a\\\"b\\\"c\\\"\"],[\"\\\"a,b\\\",\\\"\\\",c,\"],[\"\\ud83d\\ude00,\\\"\\ud83d\\ude00\\\"\\\"x\\\"\"],[\"\\\"line1\\nline2\\\",\\\"tab\\there\\\"\"]]",
+    "input_tokens": 506,
+    "output_tokens": 146,
+    "latency_s": 5.203,
+    "stop_reason": "end_turn"
+  }
+}

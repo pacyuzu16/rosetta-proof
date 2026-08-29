@@ -1,0 +1,24 @@
+{
+  "key": "c86cdbb79b58035d7861f35da7d9ad71",
+  "tag": "translate:slugify:mem=False",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:53:11Z",
+  "request": {
+    "system": "You port Python to JavaScript for production systems.\n\nYour output is judged by differential testing: both implementations are run on\nhundreds of generated inputs and every difference in observable behaviour is a\nfailure. Matching the source line by line is worth nothing if the behaviour\ndiverges on an edge case.\n\nPreserve, exactly:\n  - the return value for every input, including its type and structure\n  - which inputs raise, and roughly why (a thrown Error where Python raises)\n  - numeric results, including sign and precision\n  - the treatment of empty, absent and boundary inputs\n\nThe two languages disagree about arithmetic, ordering, text and collections in\nways that are invisible on typical inputs. Reason about where this specific\nfunction touches those seams before you write it.\n\nUse ES module syntax. Export each function under its original name. Reply with\nJavaScript code only, in a single fenced block, with no commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\n```python\nimport unicodedata\n\n\ndef slugify(title):\n    \"\"\"URL slug: lowercased, accents stripped, runs of punctuation collapsed.\"\"\"\n    decomposed = unicodedata.normalize(\"NFKD\", title)\n    stripped = \"\".join(c for c in decomposed if not unicodedata.combining(c))\n    out = [ch if ch.isalnum() else \"-\" for ch in stripped.lower()]\n    slug = \"\".join(out)\n    while \"--\" in slug:\n        slug = slug.replace(\"--\", \"-\")\n    return slug.strip(\"-\")\n\n```\n"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nfunction slugify(title) {\n    const decomposed = title.normalize(\"NFKD\");\n\n    let stripped = \"\";\n    for (const c of decomposed) {\n        // unicodedata.combining(c) != 0  <->  combining mark\n        if (!/\\p{M}/u.test(c)) {\n            stripped += c;\n        }\n    }\n\n    const lowered = stripped.toLowerCase();\n\n    let out = \"\";\n    for (const ch of lowered) {\n        // Python str.isalnum(): letters (\\p{L}) or numeric (\\p{N})\n        if (/^[\\p{L}\\p{N}]+$/u.test(ch)) {\n            out += ch;\n        } else {\n            out += \"-\";\n        }\n    }\n\n    let slug = out;\n    while (slug.includes(\"--\")) {\n        slug = slug.replace(/--/g, \"-\");\n    }\n\n    // strip leading/trailing \"-\"\n    let start = 0;\n    let end = slug.length;\n    while (start < end && slug[start] === \"-\") start++;\n    while (end > start && slug[end - 1] === \"-\") end--;\n    return slug.slice(start, end);\n}\n\nexport { slugify };\n```",
+    "input_tokens": 494,
+    "output_tokens": 1300,
+    "latency_s": 20.211,
+    "stop_reason": "end_turn"
+  }
+}

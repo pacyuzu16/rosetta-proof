@@ -1,0 +1,24 @@
+{
+  "key": "d9f4e5bb871211e088c979226c9ea03c",
+  "tag": "repair:histogram:r1",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:22:04Z",
+  "request": {
+    "system": "You repair a JavaScript translation that provably diverges\nfrom its Python source.\n\nYou are given real failing cases: the input, what Python returned, and what\nyour JavaScript returned. These came from running both. They are facts.\n\nFix the underlying cause, not the reported case. A patch that special-cases the\nlisted inputs will fail the next round on inputs you have not seen.\n\nDo not \"fix\" behaviour that was already correct -- regressions cost more than\nthe bug you are chasing. Reply with the complete corrected module as a single\nfenced JavaScript block, no commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Python source:\n\n```python\ndef histogram(values, n_buckets):\n    \"\"\"Count values into n equal-width buckets spanning min..max.\"\"\"\n    if n_buckets <= 0:\n        raise ValueError(\"n_buckets must be positive\")\n    if n_buckets > 10000:\n        raise ValueError(\"n_buckets too large\")\n    if not values:\n        return [0] * n_buckets\n    lo, hi = min(values), max(values)\n    counts = [0] * n_buckets\n    if lo == hi:\n        counts[0] = len(values)\n        return counts\n    width = (hi - lo) / n_buckets\n    for v in values:\n        idx = int((v - lo) / width)\n        if idx >= n_buckets:\n            idx = n_buckets - 1\n        counts[idx] += 1\n    return counts\n\n```\n\nYour current JavaScript:\n\n```javascript\nexport function histogram(values, n_buckets) {\n  if (n_buckets <= 0) {\n    throw new Error(\"n_buckets must be positive\");\n  }\n  if (n_buckets > 10000) {\n    throw new Error(\"n_buckets too large\");\n  }\n  if (!values || values.length === 0) {\n    return new Array(n_buckets).fill(0);\n  }\n  let lo = values[0];\n  let hi = values[0];\n  for (const v of values) {\n    if (v < lo) lo = v;\n    if (v > hi) hi = v;\n  }\n  const counts = new Array(n_buckets).fill(0);\n  if (lo === hi) {\n    counts[0] = values.length;\n    return counts;\n  }\n  const width = (hi - lo) / n_buckets;\n  for (const v of values) {\n    let idx = Math.trunc((v - lo) / width);\n    if (idx >= n_buckets) {\n      idx = n_buckets - 1;\n    }\n    counts[idx] += 1;\n  }\n  return counts;\n}\n```\n\nDifferential testing ran 152 generated inputs. 5 diverged.\n\nFailing cases (one per divergence class):\n  input: [nan, 1.0], 2\n    [error_vs_value] at <return>: python=raised ValueError js=list(len=2)\n  input: [9007199254740992, 9007199254740993, 9007199254740994], 3\n    [numeric_value] at [0]: python=1 js=2.0\n\nReturn the corrected JavaScript module."
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nfunction toNum(x) {\n  return typeof x === \"bigint\" ? Number(x) : x;\n}\n\nfunction sub(a, b) {\n  if (typeof a === \"bigint\" && typeof b === \"bigint\") {\n    return Number(a - b);\n  }\n  return toNum(a) - toNum(b);\n}\n\nfunction eq(a, b) {\n  if (typeof a === \"bigint\" && typeof b === \"bigint\") {\n    return a === b;\n  }\n  // NaN-aware: NaN != NaN, matching Python float semantics\n  return toNum(a) === toNum(b);\n}\n\nexport function histogram(values, n_buckets) {\n  if (n_buckets <= 0) {\n    throw new Error(\"n_buckets must be positive\");\n  }\n  if (n_buckets > 10000) {\n    throw new Error(\"n_buckets too large\");\n  }\n  if (!values || values.length === 0) {\n    return new Array(Number(n_buckets)).fill(0);\n  }\n\n  const n = Number(n_buckets);\n\n  // Replicate Python's min()/max(): first element is the initial candidate,\n  // update only on a strict comparison (so NaN propagates the same way).\n  let lo = values[0];\n  let hi = values[0];\n  for (const v of values) {\n    if (v < lo) lo = v;\n    if (v > hi) hi = v;\n  }\n\n  const counts = new Array(n).fill(0);\n  if (eq(lo, hi)) {\n    counts[0] = values.length;\n    return counts;\n  }\n\n  const width = sub(hi, lo) / n;\n  for (const v of values) {\n    const raw = sub(v, lo) / width;\n    if (Number.isNaN(raw)) {\n      throw new Error(\"cannot convert float NaN to integer\");\n    }\n    if (!Number.isFinite(raw)) {\n      throw new Error(\"cannot convert float infinity to integer\");\n    }\n    let idx = Math.trunc(raw);\n    if (idx >= n) {\n      idx = n - 1;\n    }\n    counts[idx] += 1;\n  }\n  return counts;\n}\n```",
+    "input_tokens": 959,
+    "output_tokens": 2098,
+    "latency_s": 26.379,
+    "stop_reason": "end_turn"
+  }
+}

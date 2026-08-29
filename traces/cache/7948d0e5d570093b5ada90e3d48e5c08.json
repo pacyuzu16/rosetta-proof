@@ -1,0 +1,24 @@
+{
+  "key": "7948d0e5d570093b5ada90e3d48e5c08",
+  "tag": "repair:compound_interest:r1",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:25:37Z",
+  "request": {
+    "system": "You repair a JavaScript translation that provably diverges\nfrom its Python source.\n\nYou are given real failing cases: the input, what Python returned, and what\nyour JavaScript returned. These came from running both. They are facts.\n\nFix the underlying cause, not the reported case. A patch that special-cases the\nlisted inputs will fail the next round on inputs you have not seen.\n\nDo not \"fix\" behaviour that was already correct -- regressions cost more than\nthe bug you are chasing. Reply with the complete corrected module as a single\nfenced JavaScript block, no commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Python source:\n\n```python\ndef compound_interest(principal_cents, rate_bp, periods):\n    \"\"\"Compound at rate_bp basis points for n periods, staying in integer cents.\"\"\"\n    if periods < 0:\n        raise ValueError(\"periods cannot be negative\")\n    if rate_bp < 0:\n        raise ValueError(\"rate cannot be negative\")\n    if periods > 1000:\n        raise ValueError(\"periods too large\")\n    amount = principal_cents\n    for _ in range(periods):\n        amount = amount + (amount * rate_bp) // 10000\n    return amount\n\n```\n\nYour current JavaScript:\n\n```javascript\nfunction floorDivBig(a, b) {\n  let q = a / b;\n  if ((a % b !== 0n) && ((a < 0n) !== (b < 0n))) {\n    q -= 1n;\n  }\n  return q;\n}\n\nexport function compound_interest(principal_cents, rate_bp, periods) {\n  if (periods < 0) {\n    throw new Error(\"periods cannot be negative\");\n  }\n  if (rate_bp < 0) {\n    throw new Error(\"rate cannot be negative\");\n  }\n  if (periods > 1000) {\n    throw new Error(\"periods too large\");\n  }\n  let amount = BigInt(principal_cents);\n  const rate = BigInt(rate_bp);\n  const n = Number(periods);\n  for (let i = 0; i < n; i++) {\n    amount = amount + floorDivBig(amount * rate, 10000n);\n  }\n  return amount;\n}\n```\n\nDifferential testing ran 132 generated inputs. 9 diverged.\n\nFailing cases (one per divergence class):\n  input: 9007199254740993, 1, 1\n    [int_precision] at <return>: python=9008099974666467 js=9008099974666466\n  input: 100.5, 250, 4\n    [error_vs_value] at <return>: python=108.5 js=raised RangeError\n\nReturn the corrected JavaScript module."
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nfunction floorDivBig(a, b) {\n  let q = a / b;\n  if ((a % b !== 0n) && ((a < 0n) !== (b < 0n))) {\n    q -= 1n;\n  }\n  return q;\n}\n\nfunction isIntegerValue(x) {\n  if (typeof x === \"bigint\") return true;\n  if (typeof x === \"string\") return /^[+-]?\\d+$/.test(x.trim());\n  if (typeof x === \"number\") return Number.isInteger(x);\n  return false;\n}\n\nexport function compound_interest(principal_cents, rate_bp, periods) {\n  if (periods < 0) {\n    throw new Error(\"periods cannot be negative\");\n  }\n  if (rate_bp < 0) {\n    throw new Error(\"rate cannot be negative\");\n  }\n  if (periods > 1000) {\n    throw new Error(\"periods too large\");\n  }\n\n  const n = Number(periods);\n\n  // If both principal and rate are integral, use exact BigInt arithmetic to\n  // avoid floating-point precision loss. Otherwise mirror Python's float\n  // floor-division semantics.\n  if (isIntegerValue(principal_cents) && isIntegerValue(rate_bp)) {\n    let amount = BigInt(principal_cents);\n    const rate = BigInt(rate_bp);\n    for (let i = 0; i < n; i++) {\n      amount = amount + floorDivBig(amount * rate, 10000n);\n    }\n    return amount;\n  } else {\n    let amount = Number(principal_cents);\n    const rate = Number(rate_bp);\n    for (let i = 0; i < n; i++) {\n      amount = amount + Math.floor((amount * rate) / 10000);\n    }\n    return amount;\n  }\n}\n```",
+    "input_tokens": 830,
+    "output_tokens": 2578,
+    "latency_s": 34.461,
+    "stop_reason": "end_turn"
+  }
+}

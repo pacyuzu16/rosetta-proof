@@ -1,0 +1,789 @@
+{
+  "invoice_total": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "536 chars of Python",
+        "output_summary": "1389 chars of response",
+        "tokens": {
+          "in": 293,
+          "out": 889
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 531,
+          "out": 1390
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 17.39,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 449,
+          "out": 160
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 5.31,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 1182,
+          "out": 2638
+        },
+        "cached": false,
+        "cost_usd": 0.07186,
+        "latency_s": 32.19,
+        "note": "13 divergent cases shown"
+      },
+      {
+        "step": 4,
+        "agent": "repairer",
+        "action": "repair-round-2",
+        "tokens": {
+          "in": 1736,
+          "out": 3469
+        },
+        "cached": false,
+        "cost_usd": 0.09541,
+        "latency_s": 42.44,
+        "note": "8 divergent cases shown"
+      },
+      {
+        "step": 5,
+        "agent": "repairer",
+        "action": "repair-round-3",
+        "tokens": {
+          "in": 1736,
+          "out": 3469
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 42.44,
+        "note": "8 divergent cases shown"
+      }
+    ]
+  },
+  "paginate": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "488 chars of Python",
+        "output_summary": "546 chars of response",
+        "tokens": {
+          "in": 257,
+          "out": 285
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 495,
+          "out": 724
+        },
+        "cached": false,
+        "cost_usd": 0.02057,
+        "latency_s": 9.77,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 409,
+          "out": 139
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 4.93,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 985,
+          "out": 1211
+        },
+        "cached": false,
+        "cost_usd": 0.0352,
+        "latency_s": 14.62,
+        "note": "23 divergent cases shown"
+      },
+      {
+        "step": 4,
+        "agent": "repairer",
+        "action": "repair-round-2",
+        "tokens": {
+          "in": 1285,
+          "out": 6160
+        },
+        "cached": false,
+        "cost_usd": 0.16043,
+        "latency_s": 79.93,
+        "note": "10 divergent cases shown"
+      },
+      {
+        "step": 5,
+        "agent": "repairer",
+        "action": "repair-round-3",
+        "tokens": {
+          "in": 1285,
+          "out": 6160
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 79.93,
+        "note": "10 divergent cases shown"
+      }
+    ]
+  },
+  "slugify": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "435 chars of Python",
+        "output_summary": "628 chars of response",
+        "tokens": {
+          "in": 256,
+          "out": 714
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 494,
+          "out": 1300
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 20.21,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 404,
+          "out": 250
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 6.76,
+        "note": ""
+      }
+    ]
+  },
+  "median": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "331 chars of Python",
+        "output_summary": "414 chars of response",
+        "tokens": {
+          "in": 205,
+          "out": 276
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 443,
+          "out": 1630
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 20.14,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 356,
+          "out": 217
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 4.89,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 1365,
+          "out": 1945
+        },
+        "cached": false,
+        "cost_usd": 0.05545,
+        "latency_s": 22.49,
+        "note": "1 divergent cases shown"
+      },
+      {
+        "step": 4,
+        "agent": "repairer",
+        "action": "repair-round-2",
+        "tokens": {
+          "in": 1365,
+          "out": 1945
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 22.49,
+        "note": "1 divergent cases shown"
+      }
+    ]
+  },
+  "group_lengths": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "204 chars of Python",
+        "output_summary": "251 chars of response",
+        "tokens": {
+          "in": 146,
+          "out": 92
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 384,
+          "out": 252
+        },
+        "cached": false,
+        "cost_usd": 0.00822,
+        "latency_s": 5.19,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 297,
+          "out": 332
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 7.0,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 491,
+          "out": 492
+        },
+        "cached": false,
+        "cost_usd": 0.01476,
+        "latency_s": 8.46,
+        "note": "130 divergent cases shown"
+      }
+    ]
+  },
+  "truncate_words": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "322 chars of Python",
+        "output_summary": "819 chars of response",
+        "tokens": {
+          "in": 212,
+          "out": 476
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 450,
+          "out": 1068
+        },
+        "cached": false,
+        "cost_usd": 0.02895,
+        "latency_s": 16.65,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 362,
+          "out": 196
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 5.87,
+        "note": ""
+      }
+    ]
+  },
+  "histogram": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "638 chars of Python",
+        "output_summary": "756 chars of response",
+        "tokens": {
+          "in": 328,
+          "out": 413
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 566,
+          "out": 455
+        },
+        "cached": false,
+        "cost_usd": 0.01421,
+        "latency_s": 6.73,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 480,
+          "out": 980
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 16.47,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 959,
+          "out": 2098
+        },
+        "cached": false,
+        "cost_usd": 0.05724,
+        "latency_s": 26.38,
+        "note": "5 divergent cases shown"
+      },
+      {
+        "step": 4,
+        "agent": "repairer",
+        "action": "repair-round-2",
+        "tokens": {
+          "in": 1305,
+          "out": 4752
+        },
+        "cached": false,
+        "cost_usd": 0.12532,
+        "latency_s": 57.44,
+        "note": "2 divergent cases shown"
+      },
+      {
+        "step": 5,
+        "agent": "repairer",
+        "action": "repair-round-3",
+        "tokens": {
+          "in": 2080,
+          "out": 8000
+        },
+        "cached": false,
+        "cost_usd": 0.2104,
+        "latency_s": 104.26,
+        "note": "1 divergent cases shown"
+      },
+      {
+        "step": 6,
+        "agent": "repairer",
+        "action": "repair-round-4",
+        "tokens": {
+          "in": 2080,
+          "out": 8000
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 104.26,
+        "note": "1 divergent cases shown"
+      }
+    ]
+  },
+  "compound_interest": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "488 chars of Python",
+        "output_summary": "498 chars of response",
+        "tokens": {
+          "in": 255,
+          "out": 196
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 493,
+          "out": 924
+        },
+        "cached": false,
+        "cost_usd": 0.02557,
+        "latency_s": 13.63,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 407,
+          "out": 375
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 7.88,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 830,
+          "out": 2578
+        },
+        "cached": false,
+        "cost_usd": 0.0686,
+        "latency_s": 34.46,
+        "note": "9 divergent cases shown"
+      },
+      {
+        "step": 4,
+        "agent": "repairer",
+        "action": "repair-round-2",
+        "tokens": {
+          "in": 1110,
+          "out": 2741
+        },
+        "cached": false,
+        "cost_usd": 0.07408,
+        "latency_s": 32.85,
+        "note": "7 divergent cases shown"
+      },
+      {
+        "step": 5,
+        "agent": "repairer",
+        "action": "repair-round-3",
+        "tokens": {
+          "in": 1779,
+          "out": 8000
+        },
+        "cached": false,
+        "cost_usd": 0.20889,
+        "latency_s": 117.18,
+        "note": "6 divergent cases shown"
+      },
+      {
+        "step": 6,
+        "agent": "repairer",
+        "action": "repair-round-4",
+        "tokens": {
+          "in": 1779,
+          "out": 8000
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 117.18,
+        "note": "6 divergent cases shown"
+      }
+    ]
+  },
+  "diff_lists": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "226 chars of Python",
+        "output_summary": "441 chars of response",
+        "tokens": {
+          "in": 180,
+          "out": 212
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 418,
+          "out": 1012
+        },
+        "cached": false,
+        "cost_usd": 0.02739,
+        "latency_s": 12.92,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 335,
+          "out": 222
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 6.15,
+        "note": ""
+      },
+      {
+        "step": 3,
+        "agent": "repairer",
+        "action": "repair-round-1",
+        "tokens": {
+          "in": 1370,
+          "out": 8000
+        },
+        "cached": false,
+        "cost_usd": 0.20685,
+        "latency_s": 103.82,
+        "note": "68 divergent cases shown"
+      },
+      {
+        "step": 4,
+        "agent": "repairer",
+        "action": "repair-round-2",
+        "tokens": {
+          "in": 1370,
+          "out": 8000
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 103.82,
+        "note": "68 divergent cases shown"
+      }
+    ]
+  },
+  "rank_scores": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "627 chars of Python",
+        "output_summary": "844 chars of response",
+        "tokens": {
+          "in": 310,
+          "out": 477
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 548,
+          "out": 1176
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 16.95,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 465,
+          "out": 238
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 5.34,
+        "note": ""
+      }
+    ]
+  },
+  "parse_csv_row": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "796 chars of Python",
+        "output_summary": "893 chars of response",
+        "tokens": {
+          "in": 358,
+          "out": 319
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 596,
+          "out": 495
+        },
+        "cached": false,
+        "cost_usd": 0.01536,
+        "latency_s": 7.38,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 506,
+          "out": 146
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 5.2,
+        "note": ""
+      }
+    ]
+  },
+  "normalize_ws": {
+    "baseline": [
+      {
+        "step": 1,
+        "agent": "baseline-translator",
+        "action": "translate",
+        "input_summary": "138 chars of Python",
+        "output_summary": "265 chars of response",
+        "tokens": {
+          "in": 123,
+          "out": 296
+        },
+        "cached": true,
+        "cost_usd": 0.0
+      }
+    ],
+    "advanced": [
+      {
+        "step": 1,
+        "agent": "translator",
+        "action": "translate",
+        "tokens": {
+          "in": 361,
+          "out": 665
+        },
+        "cached": false,
+        "cost_usd": 0.01843,
+        "latency_s": 10.61,
+        "note": "0 learned lessons in context"
+      },
+      {
+        "step": 2,
+        "agent": "adversary",
+        "action": "propose-inputs",
+        "tokens": {
+          "in": 271,
+          "out": 422
+        },
+        "cached": true,
+        "cost_usd": 0.0,
+        "latency_s": 7.14,
+        "note": ""
+      }
+    ]
+  }
+}

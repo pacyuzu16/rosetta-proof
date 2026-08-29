@@ -1,0 +1,24 @@
+{
+  "key": "c55f3035309826a37f8a128f3a60e416",
+  "tag": "baseline:slugify",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:52:50Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\nimport unicodedata\n\n\ndef slugify(title):\n    \"\"\"URL slug: lowercased, accents stripped, runs of punctuation collapsed.\"\"\"\n    decomposed = unicodedata.normalize(\"NFKD\", title)\n    stripped = \"\".join(c for c in decomposed if not unicodedata.combining(c))\n    out = [ch if ch.isalnum() else \"-\" for ch in stripped.lower()]\n    slug = \"\".join(out)\n    while \"--\" in slug:\n        slug = slug.replace(\"--\", \"-\")\n    return slug.strip(\"-\")\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nimport \"core-js/proposals/string-normalize\"; // no-op if unsupported; remove if not needed\n\n/**\n * URL slug: lowercased, accents stripped, runs of punctuation collapsed.\n */\nexport function slugify(title) {\n  const decomposed = title.normalize(\"NFKD\");\n  const stripped = Array.from(decomposed)\n    .filter((c) => !/\\p{M}/u.test(c))\n    .join(\"\");\n  const out = Array.from(stripped.toLowerCase()).map((ch) =>\n    /[\\p{L}\\p{N}]/u.test(ch) ? ch : \"-\"\n  );\n  let slug = out.join(\"\");\n  while (slug.includes(\"--\")) {\n    slug = slug.split(\"--\").join(\"-\");\n  }\n  return slug.replace(/^-+/, \"\").replace(/-+$/, \"\");\n}\n```",
+    "input_tokens": 256,
+    "output_tokens": 714,
+    "latency_s": 10.366,
+    "stop_reason": "end_turn"
+  }
+}

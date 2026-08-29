@@ -1,0 +1,1443 @@
+{
+  "config": {
+    "model": "claude-opus-5",
+    "mode": "auto",
+    "effort": "medium",
+    "memory": false,
+    "adversary": true,
+    "max_rounds": 4,
+    "dev_seed": 7,
+    "eval_seed": 1234
+  },
+  "totals": {
+    "baseline_equivalence": 0.6730769230769231,
+    "advanced_equivalence": 0.9442307692307692,
+    "baseline_silent": 0.14743589743589744,
+    "advanced_silent": 0.05576923076923077,
+    "baseline_clean_tasks": 3,
+    "advanced_clean_tasks": 8,
+    "baseline_unrunnable": 2,
+    "advanced_unrunnable": 0,
+    "baseline_boundary": 107,
+    "advanced_boundary": 86,
+    "cases": 1560,
+    "api": {
+      "calls": 55,
+      "cache_hits": 34,
+      "input_tokens": 20240,
+      "output_tokens": 57679,
+      "cost_usd": 1.543175,
+      "latency_s": 1460.2321792869977
+    }
+  },
+  "learned_pitfalls": [],
+  "tasks": [
+    {
+      "task": "invoice_total",
+      "difficulty": "medium",
+      "domain": "billing",
+      "why_hard": "round() is half-to-even in Python and half-up in JS; cent subtotals climb past 2**53 on realistic B2B invoices.",
+      "baseline": {
+        "fn": "invoice_total",
+        "total": 120,
+        "equal": 86,
+        "divergent": 34,
+        "silent": 34,
+        "boundary": 11,
+        "classes": {
+          "boundary_precision": 11,
+          "sign_of_zero": 9,
+          "int_precision": 4,
+          "error_vs_value": 10
+        },
+        "soft_notes": {
+          "int_vs_float": 176,
+          "error_family": 33
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "[9007199254740999], [3], 0.0",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .subtotal_cents: python=27021597764222997 js=2.7021597764223e+16",
+            "notes": []
+          },
+          {
+            "index": 23,
+            "args_repr": "[3, 1, 2], [3, 1, 2], -0.0",
+            "equal": false,
+            "klass": "sign_of_zero",
+            "detail": "[sign_of_zero] at .tax_cents: python=0 js=-0.0",
+            "notes": [
+              "int_vs_float@.subtotal_cents"
+            ]
+          },
+          {
+            "index": 31,
+            "args_repr": "[3, 1, 2], [3, 1, 2], 9007199254740992.0",
+            "equal": false,
+            "klass": "int_precision",
+            "detail": "[int_precision] at .total_cents: python=126100789566373902 js=1.261007895663739e+17",
+            "notes": [
+              "int_vs_float@.subtotal_cents",
+              "int_vs_float@.tax_cents"
+            ]
+          },
+          {
+            "index": 35,
+            "args_repr": "[3, 1, 2], [3, 1, 2], 1e+308",
+            "equal": false,
+            "klass": "error_vs_value",
+            "detail": "[error_vs_value] at <return>: python=raised OverflowError js=dict(len=3)",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.07928780600013852,
+        "js_wall_s": 0.11721139700011918,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.7166666666666667
+      },
+      "advanced": {
+        "fn": "invoice_total",
+        "total": 120,
+        "equal": 110,
+        "divergent": 10,
+        "silent": 10,
+        "boundary": 10,
+        "classes": {
+          "boundary_precision": 10
+        },
+        "soft_notes": {
+          "int_vs_float": 190,
+          "error_family": 43
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "[9007199254740999], [3], 0.0",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .subtotal_cents: python=27021597764222997 js=27021597764223000",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.08094994099974429,
+        "js_wall_s": 0.11511043999962567,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9166666666666666
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 11,
+          "equivalence_rate": 0.9083333333333333,
+          "classes": {
+            "boundary_precision": 7,
+            "int_precision": 4
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 13,
+          "equivalence_rate": 0.9015151515151515,
+          "classes": {
+            "boundary_precision": 9,
+            "int_precision": 4
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 132,
+          "divergent": 8,
+          "equivalence_rate": 0.9393939393939394,
+          "classes": {
+            "boundary_precision": 8
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 3,
+          "action": "repair-2",
+          "total": 132,
+          "divergent": 10,
+          "equivalence_rate": 0.9242424242424242,
+          "classes": {
+            "boundary_precision": 8,
+            "int_precision": 1,
+            "error_vs_value": 1
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 4,
+          "action": "repair-3",
+          "total": 132,
+          "divergent": 10,
+          "equivalence_rate": 0.9242424242424242,
+          "classes": {
+            "boundary_precision": 8,
+            "int_precision": 1,
+            "error_vs_value": 1
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 5,
+          "action": "stop",
+          "total": 132,
+          "divergent": 8,
+          "equivalence_rate": 0.9393939393939394,
+          "classes": {
+            "boundary_precision": 8
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 77.2,
+      "advanced_cost_usd": 0.16726
+    },
+    {
+      "task": "paginate",
+      "difficulty": "easy",
+      "domain": "web api",
+      "why_hard": "ceiling division via // floors toward negative infinity; JS / plus Math.floor agrees only for positives.",
+      "baseline": {
+        "fn": "paginate",
+        "total": 120,
+        "equal": 93,
+        "divergent": 27,
+        "silent": 27,
+        "boundary": 19,
+        "classes": {
+          "float_epsilon": 3,
+          "boundary_precision": 19,
+          "int_precision": 4,
+          "numeric_value": 1
+        },
+        "soft_notes": {
+          "int_vs_float": 176,
+          "error_family": 42
+        },
+        "first_failures": [
+          {
+            "index": 22,
+            "args_repr": "9007199254740991, 3, 3",
+            "equal": false,
+            "klass": "float_epsilon",
+            "detail": "[float_epsilon] at .total_pages: python=3002399751580331 js=3002399751580330.0",
+            "notes": [
+              "int_vs_float@.start",
+              "int_vs_float@.end"
+            ]
+          },
+          {
+            "index": 25,
+            "args_repr": "-9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .end: python=-9007199254740993 js=-9007199254740992.0",
+            "notes": [
+              "int_vs_float@.start"
+            ]
+          },
+          {
+            "index": 48,
+            "args_repr": "3, 9007199254740991, 3",
+            "equal": false,
+            "klass": "int_precision",
+            "detail": "[int_precision] at .start: python=27021597764222970 js=2.702159776422297e+16",
+            "notes": []
+          },
+          {
+            "index": 90,
+            "args_repr": "9007199254740992, 2147483647, 9007199254740992",
+            "equal": false,
+            "klass": "numeric_value",
+            "detail": "[numeric_value] at .total_pages: python=1 js=2.0",
+            "notes": [
+              "int_vs_float@.start",
+              "int_vs_float@.end"
+            ]
+          }
+        ],
+        "py_wall_s": 0.07978790000015579,
+        "js_wall_s": 0.11602003400003014,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.775
+      },
+      "advanced": {
+        "fn": "paginate",
+        "total": 120,
+        "equal": 112,
+        "divergent": 8,
+        "silent": 8,
+        "boundary": 8,
+        "classes": {
+          "boundary_precision": 8
+        },
+        "soft_notes": {
+          "int_vs_float": 187,
+          "error_family": 42
+        },
+        "first_failures": [
+          {
+            "index": 25,
+            "args_repr": "-9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .end: python=-9007199254740993 js=-9007199254740992",
+            "notes": [
+              "int_vs_float@.start"
+            ]
+          }
+        ],
+        "py_wall_s": 0.08937002699985896,
+        "js_wall_s": 0.11313547400004609,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9333333333333333
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 21,
+          "equivalence_rate": 0.825,
+          "classes": {
+            "float_epsilon": 3,
+            "boundary_precision": 14,
+            "int_precision": 4
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 23,
+          "equivalence_rate": 0.8257575757575758,
+          "classes": {
+            "float_epsilon": 4,
+            "boundary_precision": 15,
+            "int_precision": 4
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 132,
+          "divergent": 10,
+          "equivalence_rate": 0.9242424242424242,
+          "classes": {
+            "float_epsilon": 1,
+            "int_precision": 1,
+            "boundary_precision": 8
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 3,
+          "action": "repair-2",
+          "total": 132,
+          "divergent": 23,
+          "equivalence_rate": 0.8257575757575758,
+          "classes": {
+            "float_epsilon": 4,
+            "boundary_precision": 15,
+            "int_precision": 4
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 4,
+          "action": "repair-3",
+          "total": 132,
+          "divergent": 23,
+          "equivalence_rate": 0.8257575757575758,
+          "classes": {
+            "float_epsilon": 4,
+            "boundary_precision": 15,
+            "int_precision": 4
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 5,
+          "action": "stop",
+          "total": 132,
+          "divergent": 10,
+          "equivalence_rate": 0.9242424242424242,
+          "classes": {
+            "float_epsilon": 1,
+            "int_precision": 1,
+            "boundary_precision": 8
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 105.8,
+      "advanced_cost_usd": 0.2162
+    },
+    {
+      "task": "slugify",
+      "difficulty": "hard",
+      "domain": "cms",
+      "why_hard": "str.isalnum() accepts every Unicode letter and digit, so a /[a-z0-9]/ translation silently deletes non-Latin titles. Turkish dotted I lowercases differently.",
+      "baseline": {
+        "fn": "slugify",
+        "total": 140,
+        "equal": 0,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.07788562499990803,
+        "js_wall_s": 0.11668430899999294,
+        "infra_error": "javascript module failed to load: Cannot find package 'core-js' imported from /Users/pacyuzu/Documents/Frontier Engineering Challenge 2026/rosetta-proof/.rp_work/baseline/slugify.mjs",
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.0
+      },
+      "advanced": {
+        "fn": "slugify",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.07696466400011559,
+        "js_wall_s": 0.11709349700004168,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 152,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 0.6,
+      "advanced_cost_usd": 0.0
+    },
+    {
+      "task": "median",
+      "difficulty": "medium",
+      "domain": "analytics",
+      "why_hard": "Array.prototype.sort() is lexicographic by default: [10, 9, 1] sorts to [1, 10, 9].",
+      "baseline": {
+        "fn": "median",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 1,
+          "error_family": 1
+        },
+        "first_failures": [],
+        "py_wall_s": 0.07991193599991675,
+        "js_wall_s": 0.11257622800030731,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "median",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 1,
+          "error_family": 1
+        },
+        "first_failures": [],
+        "py_wall_s": 0.0857616399998733,
+        "js_wall_s": 0.1294448159997046,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 1,
+          "equivalence_rate": 0.9924242424242424,
+          "classes": {
+            "boundary_precision": 1
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 132,
+          "divergent": 1,
+          "equivalence_rate": 0.9924242424242424,
+          "classes": {
+            "boundary_precision": 1
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 3,
+          "action": "repair-2",
+          "total": 132,
+          "divergent": 1,
+          "equivalence_rate": 0.9924242424242424,
+          "classes": {
+            "boundary_precision": 1
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 4,
+          "action": "stop",
+          "total": 132,
+          "divergent": 1,
+          "equivalence_rate": 0.9924242424242424,
+          "classes": {
+            "boundary_precision": 1
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 23.6,
+      "advanced_cost_usd": 0.05545
+    },
+    {
+      "task": "group_lengths",
+      "difficulty": "medium",
+      "domain": "text processing",
+      "why_hard": "integer dict keys become strings on a JS object, and len() counts codepoints where .length counts UTF-16 units.",
+      "baseline": {
+        "fn": "group_lengths",
+        "total": 120,
+        "equal": 40,
+        "divergent": 80,
+        "silent": 80,
+        "boundary": 0,
+        "classes": {
+          "missing_key": 72,
+          "error_vs_value": 1,
+          "extra_key": 6,
+          "length": 1
+        },
+        "soft_notes": {
+          "dict_key_coercion": 118,
+          "dict_key_order": 17
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "['\ud834\udd1e', 'ab']",
+            "equal": false,
+            "klass": "missing_key",
+            "detail": "[missing_key] at <return>: python=['s:1'] js=absent",
+            "notes": [
+              "dict_key_coercion@<return>"
+            ]
+          },
+          {
+            "index": 5,
+            "args_repr": "[3, 1, 2]",
+            "equal": false,
+            "klass": "error_vs_value",
+            "detail": "[error_vs_value] at <return>: python=raised TypeError js=dict(len=1)",
+            "notes": []
+          },
+          {
+            "index": 23,
+            "args_repr": "[' ZXc9 1\\n\u00e91', 'a\\n\\n\ud834\udd1e1\u00e9\\nbaZ']",
+            "equal": false,
+            "klass": "extra_key",
+            "detail": "[extra_key] at <return>: python=absent js=['s:11']",
+            "notes": [
+              "dict_key_coercion@<return>"
+            ]
+          },
+          {
+            "index": 36,
+            "args_repr": "[' 1\u00e9', '1Z19b9\\n1bb', 'c Z', '0Y', 'XYac\u00e9Z baa\\n', 'Y0ZZY 0\ud834\udd1e \u00e9']",
+            "equal": false,
+            "klass": "length",
+            "detail": "[length] at .10: python=len=2 js=len=1",
+            "notes": [
+              "dict_key_coercion@<return>",
+              "dict_key_order@<return>"
+            ]
+          }
+        ],
+        "py_wall_s": 0.0920339790000071,
+        "js_wall_s": 0.14046304300018164,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.3333333333333333
+      },
+      "advanced": {
+        "fn": "group_lengths",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "dict_key_coercion": 118,
+          "error_family": 1,
+          "dict_key_order": 81
+        },
+        "first_failures": [],
+        "py_wall_s": 0.08843216200011739,
+        "js_wall_s": 0.12413334699976986,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 118,
+          "equivalence_rate": 0.016666666666666666,
+          "classes": {
+            "missing_key": 118
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 130,
+          "equivalence_rate": 0.015151515151515152,
+          "classes": {
+            "missing_key": 130
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 132,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 14.6,
+      "advanced_cost_usd": 0.02298
+    },
+    {
+      "task": "truncate_words",
+      "difficulty": "hard",
+      "domain": "ui",
+      "why_hard": "slicing by UTF-16 unit can cut an astral character in half and emit a lone surrogate; rstrip() trims more than \\s does.",
+      "baseline": {
+        "fn": "truncate_words",
+        "total": 140,
+        "equal": 0,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.081651537000198,
+        "js_wall_s": 0.12483678299986423,
+        "infra_error": "javascript module failed to load: export 'truncate_words' is not a function",
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.0
+      },
+      "advanced": {
+        "fn": "truncate_words",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.09296479699969495,
+        "js_wall_s": 0.12937029099975916,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 152,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 17.3,
+      "advanced_cost_usd": 0.02895
+    },
+    {
+      "task": "histogram",
+      "difficulty": "hard",
+      "domain": "analytics",
+      "why_hard": "int() truncates toward zero while Math.floor goes toward negative infinity, so negative values land one bucket off.",
+      "baseline": {
+        "fn": "histogram",
+        "total": 140,
+        "equal": 139,
+        "divergent": 1,
+        "silent": 1,
+        "boundary": 0,
+        "classes": {
+          "error_vs_value": 1
+        },
+        "soft_notes": {
+          "int_vs_float": 9096,
+          "error_family": 89
+        },
+        "first_failures": [
+          {
+            "index": 5,
+            "args_repr": "[nan, 1.0], 2",
+            "equal": false,
+            "klass": "error_vs_value",
+            "detail": "[error_vs_value] at <return>: python=raised ValueError js=list(len=2)",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.1489203030000681,
+        "js_wall_s": 0.16255650499988405,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9928571428571429
+      },
+      "advanced": {
+        "fn": "histogram",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 9096,
+          "error_family": 90
+        },
+        "first_failures": [],
+        "py_wall_s": 0.19306660199981707,
+        "js_wall_s": 0.5666479550000076,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 1,
+          "equivalence_rate": 0.9928571428571429,
+          "classes": {
+            "error_vs_value": 1
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 152,
+          "divergent": 5,
+          "equivalence_rate": 0.9671052631578947,
+          "classes": {
+            "error_vs_value": 4,
+            "numeric_value": 1
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 152,
+          "divergent": 2,
+          "equivalence_rate": 0.9868421052631579,
+          "classes": {
+            "error_vs_value": 1,
+            "numeric_value": 1
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 3,
+          "action": "repair-2",
+          "total": 152,
+          "divergent": 1,
+          "equivalence_rate": 0.993421052631579,
+          "classes": {
+            "numeric_value": 1
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 4,
+          "action": "repair-3",
+          "total": 0,
+          "divergent": 0,
+          "equivalence_rate": 0.0,
+          "classes": {},
+          "accepted": false,
+          "note": "empty response"
+        },
+        {
+          "n": 5,
+          "action": "repair-4",
+          "total": 0,
+          "divergent": 0,
+          "equivalence_rate": 0.0,
+          "classes": {},
+          "accepted": false,
+          "note": "empty response"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.4,
+      "advanced_wall_s": 198.5,
+      "advanced_cost_usd": 0.40718
+    },
+    {
+      "task": "compound_interest",
+      "difficulty": "medium",
+      "domain": "finance",
+      "why_hard": "integer cents compounded for years exceed 2**53; every later period then compounds a rounding error.",
+      "baseline": {
+        "fn": "compound_interest",
+        "total": 120,
+        "equal": 96,
+        "divergent": 24,
+        "silent": 24,
+        "boundary": 16,
+        "classes": {
+          "int_precision": 7,
+          "boundary_precision": 16,
+          "numeric_value": 1
+        },
+        "soft_notes": {
+          "int_vs_float": 44,
+          "error_family": 52
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "1000000000000, 750, 200",
+            "equal": false,
+            "klass": "int_precision",
+            "detail": "[int_precision] at <return>: python=1912902568604111906 js=1.9129025686041134e+18",
+            "notes": []
+          },
+          {
+            "index": 25,
+            "args_repr": "9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at <return>: python=9015308166257252 js=9015308166257250.0",
+            "notes": []
+          },
+          {
+            "index": 119,
+            "args_repr": "128, 1000000000000000000, 127",
+            "equal": false,
+            "klass": "numeric_value",
+            "detail": "[numeric_value] at <return>: python=128000000000162560000000102412800000042672000000013228320000... js=inf+",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.0940085669999462,
+        "js_wall_s": 0.14356096400024398,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.8
+      },
+      "advanced": {
+        "fn": "compound_interest",
+        "total": 120,
+        "equal": 113,
+        "divergent": 7,
+        "silent": 7,
+        "boundary": 7,
+        "classes": {
+          "boundary_precision": 7
+        },
+        "soft_notes": {
+          "error_family": 52
+        },
+        "first_failures": [
+          {
+            "index": 25,
+            "args_repr": "9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at <return>: python=9015308166257252 js=9015308166257251",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.09396514799936995,
+        "js_wall_s": 0.14052482999977656,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9416666666666667
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 5,
+          "equivalence_rate": 0.9583333333333334,
+          "classes": {
+            "boundary_precision": 5
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 9,
+          "equivalence_rate": 0.9318181818181818,
+          "classes": {
+            "boundary_precision": 6,
+            "error_vs_value": 3
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 132,
+          "divergent": 7,
+          "equivalence_rate": 0.946969696969697,
+          "classes": {
+            "boundary_precision": 6,
+            "error_vs_value": 1
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 3,
+          "action": "repair-2",
+          "total": 132,
+          "divergent": 6,
+          "equivalence_rate": 0.9545454545454546,
+          "classes": {
+            "boundary_precision": 6
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 4,
+          "action": "repair-3",
+          "total": 0,
+          "divergent": 0,
+          "equivalence_rate": 0.0,
+          "classes": {},
+          "accepted": false,
+          "note": "empty response"
+        },
+        {
+          "n": 5,
+          "action": "repair-4",
+          "total": 0,
+          "divergent": 0,
+          "equivalence_rate": 0.0,
+          "classes": {},
+          "accepted": false,
+          "note": "empty response"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 199.3,
+      "advanced_cost_usd": 0.37713
+    },
+    {
+      "task": "diff_lists",
+      "difficulty": "hard",
+      "domain": "sync",
+      "why_hard": "sorted() orders numerically, JS sort() lexicographically; Python sets keep several NaNs, a JS Set collapses them.",
+      "baseline": {
+        "fn": "diff_lists",
+        "total": 120,
+        "equal": 58,
+        "divergent": 62,
+        "silent": 62,
+        "boundary": 61,
+        "classes": {
+          "length": 1,
+          "boundary_precision": 61
+        },
+        "soft_notes": {
+          "int_vs_float": 272
+        },
+        "first_failures": [
+          {
+            "index": 4,
+            "args_repr": "[9007199254740992, 9007199254740993], [9007199254740992]",
+            "equal": false,
+            "klass": "length",
+            "detail": "[length] at .only_a: python=len=1 js=len=0",
+            "notes": []
+          },
+          {
+            "index": 54,
+            "args_repr": "[-296891762774552793, -107], [584852643742360721, 312, -428104726561612910, 33891123815057...",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .only_a[0]: python=-296891762774552793 js=-2.9689176277455277e+17",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.10954701399987243,
+        "js_wall_s": 0.1479759940002623,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.48333333333333334
+      },
+      "advanced": {
+        "fn": "diff_lists",
+        "total": 120,
+        "equal": 58,
+        "divergent": 62,
+        "silent": 62,
+        "boundary": 61,
+        "classes": {
+          "length": 1,
+          "boundary_precision": 61
+        },
+        "soft_notes": {
+          "int_vs_float": 272
+        },
+        "first_failures": [
+          {
+            "index": 4,
+            "args_repr": "[9007199254740992, 9007199254740993], [9007199254740992]",
+            "equal": false,
+            "klass": "length",
+            "detail": "[length] at .only_a: python=len=1 js=len=0",
+            "notes": []
+          },
+          {
+            "index": 54,
+            "args_repr": "[-296891762774552793, -107], [584852643742360721, 312, -428104726561612910, 33891123815057...",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .only_a[0]: python=-296891762774552793 js=-2.9689176277455277e+17",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.10537838399977772,
+        "js_wall_s": 0.14164025300033245,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.48333333333333334
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 64,
+          "equivalence_rate": 0.4666666666666667,
+          "classes": {
+            "length": 1,
+            "boundary_precision": 63
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 68,
+          "equivalence_rate": 0.48484848484848486,
+          "classes": {
+            "length": 2,
+            "shape": 2,
+            "error_vs_value": 1,
+            "boundary_precision": 63
+          },
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        },
+        {
+          "n": 2,
+          "action": "repair-1",
+          "total": 132,
+          "divergent": 0,
+          "equivalence_rate": 0.0,
+          "classes": {},
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 3,
+          "action": "repair-2",
+          "total": 132,
+          "divergent": 0,
+          "equivalence_rate": 0.0,
+          "classes": {},
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 4,
+          "action": "stop",
+          "total": 132,
+          "divergent": 68,
+          "equivalence_rate": 0.48484848484848486,
+          "classes": {
+            "length": 2,
+            "shape": 2,
+            "error_vs_value": 1,
+            "boundary_precision": 63
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.3,
+      "advanced_wall_s": 118.3,
+      "advanced_cost_usd": 0.23424
+    },
+    {
+      "task": "rank_scores",
+      "difficulty": "brutal",
+      "domain": "leaderboard",
+      "why_hard": "THE BRUTAL ONE. Stable sort on a compound key, tie detection by float equality where 0.0 == -0.0, and string ordering that differs between Python codepoint order and JS UTF-16 order.",
+      "baseline": {
+        "fn": "rank_scores",
+        "total": 160,
+        "equal": 160,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 453
+        },
+        "first_failures": [],
+        "py_wall_s": 0.11598773600053391,
+        "js_wall_s": 0.1453564869998445,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "rank_scores",
+        "total": 160,
+        "equal": 160,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 453
+        },
+        "first_failures": [],
+        "py_wall_s": 0.10406245000012859,
+        "js_wall_s": 0.13805093900009524,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 160,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.3,
+      "advanced_wall_s": 0.6,
+      "advanced_cost_usd": 0.0
+    },
+    {
+      "task": "parse_csv_row",
+      "difficulty": "hard",
+      "domain": "data import",
+      "why_hard": "character-by-character indexing walks UTF-16 units in JS, so an astral character inside a quoted field splits in two.",
+      "baseline": {
+        "fn": "parse_csv_row",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "error_family": 2
+        },
+        "first_failures": [],
+        "py_wall_s": 0.08725980999952299,
+        "js_wall_s": 0.13603401199998189,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "parse_csv_row",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "error_family": 2
+        },
+        "first_failures": [],
+        "py_wall_s": 0.08307668999987072,
+        "js_wall_s": 0.2902100060000521,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 152,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 8.2,
+      "advanced_cost_usd": 0.01536
+    },
+    {
+      "task": "normalize_ws",
+      "difficulty": "medium",
+      "domain": "text processing",
+      "why_hard": "str.split() treats U+0085 and U+001C-1F as whitespace; the JS \\s class does not, so those rows silently stop splitting.",
+      "baseline": {
+        "fn": "normalize_ws",
+        "total": 120,
+        "equal": 118,
+        "divergent": 2,
+        "silent": 2,
+        "boundary": 0,
+        "classes": {
+          "string_value": 2
+        },
+        "soft_notes": {},
+        "first_failures": [
+          {
+            "index": 4,
+            "args_repr": "'a\\x85b'",
+            "equal": false,
+            "klass": "string_value",
+            "detail": "[string_value] at <return>: python='a b' js='a\\x85b'",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.16300492600021244,
+        "js_wall_s": 0.20104531200013298,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9833333333333333
+      },
+      "advanced": {
+        "fn": "normalize_ws",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.09361266799987789,
+        "js_wall_s": 0.13490278400058742,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 132,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.4,
+      "advanced_wall_s": 11.4,
+      "advanced_cost_usd": 0.01843
+    }
+  ]
+}

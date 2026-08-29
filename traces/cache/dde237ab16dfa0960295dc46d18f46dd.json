@@ -1,0 +1,24 @@
+{
+  "key": "dde237ab16dfa0960295dc46d18f46dd",
+  "tag": "baseline:normalize_ws",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:13:56Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef normalize_ws(text):\n    \"\"\"Collapse every run of whitespace to a single space and trim the ends.\"\"\"\n    return \" \".join(text.split())\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nexport function normalizeWs(text) {\n  // Collapse every run of whitespace to a single space and trim the ends.\n  const trimmed = text.trim();\n  return trimmed === \"\" ? \"\" : trimmed.split(/\\s+/).join(\" \");\n}\n\nexport { normalizeWs as normalize_ws };\n```",
+    "input_tokens": 123,
+    "output_tokens": 296,
+    "latency_s": 5.055,
+    "stop_reason": "end_turn"
+  }
+}

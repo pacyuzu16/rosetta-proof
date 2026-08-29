@@ -1,0 +1,24 @@
+{
+  "key": "c2c71724bf2edf38b1eec047216dda83",
+  "tag": "baseline:median",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:47:29Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef median(values):\n    \"\"\"Middle value; the mean of the middle two when the count is even.\"\"\"\n    if not values:\n        raise ValueError(\"median of empty sequence\")\n    ordered = sorted(values)\n    mid = len(ordered) // 2\n    if len(ordered) % 2 == 1:\n        return ordered[mid]\n    return (ordered[mid - 1] + ordered[mid]) / 2\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```js\nexport function median(values) {\n  // Middle value; the mean of the middle two when the count is even.\n  const ordered = Array.from(values).sort((a, b) => a - b);\n  if (ordered.length === 0) {\n    throw new Error(\"median of empty sequence\");\n  }\n  const mid = Math.floor(ordered.length / 2);\n  if (ordered.length % 2 === 1) {\n    return ordered[mid];\n  }\n  return (ordered[mid - 1] + ordered[mid]) / 2;\n}\n```",
+    "input_tokens": 205,
+    "output_tokens": 276,
+    "latency_s": 4.992,
+    "stop_reason": "end_turn"
+  }
+}

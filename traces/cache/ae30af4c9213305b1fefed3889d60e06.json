@@ -1,0 +1,24 @@
+{
+  "key": "ae30af4c9213305b1fefed3889d60e06",
+  "tag": "lesson:diff_lists",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:12:42Z",
+  "request": {
+    "system": "You write short, transferable lessons for a code translator.\n\nA lesson is one sentence naming the trap and the fix, general enough to help on\na different function and specific enough to act on. Write nothing about the\nparticular function you just saw -- name the language behaviour.\n\nGood:  \"Array.prototype.sort() compares stringified elements by default; pass\n        (a, b) => a - b whenever sorting numbers.\"\nBad:   \"Be careful with sorting in the median function.\"\n\nReply with a JSON array of strings, at most 3. If nothing generalises,\nreply [].",
+    "messages": [
+      {
+        "role": "user",
+        "content": "These divergences were found and then fixed while translating\na Python function to JavaScript:\n\nFailing cases (one per divergence class):\n  input: [9007199254740992, 9007199254740993], [9007199254740992]\n    [length] at .only_a: python=len=1 js=len=0\n  input: [-290, 251, -554, 682057661119967107, 877], [131069016824033375]\n    [int_precision] at .only_a[4]: python=682057661119967107 js=6.820576611199671e+17\n\nFailing cases (one per divergence class):\n  input: [9007199254740992, 9007199254740993], [9007199254740992]\n    [length] at .only_a: python=len=1 js=len=0\n  input: [[1, 2], [1, 2]], [[1, 2]]\n    [error_vs_value] at <return>: python=raised TypeError js=dict(len=3)\n  input: [-290, 251, -554, 682057661119967107, 877], [131069016824033375]\n    [int_precision] at .only_a[4]: python=682057661119967107 js=6.820576611199671e+17\n\nDivergence classes actually observed: error_vs_value, int_precision, length.\nWrite lessons only about these. Do not add general advice about behaviour that was not observed here.\n\nWhat should a translator remember next time?"
+      }
+    ],
+    "max_tokens": 1500
+  },
+  "response": {
+    "text": "[\n  \"JavaScript numbers are IEEE-754 doubles, so any Python int beyond 2**53 loses precision and distinct values collapse to equal ones; translate integer-valued data with BigInt (or keep the exact decimal string) when inputs may exceed Number.MAX_SAFE_INTEGER.\",\n  \"Set/Map membership in JS keys on numeric value, so two Python ints that differ only above 2**53 become one entry and set-difference results shrink; deduplicate on an exact key (BigInt or string form) to preserve element counts.\",\n  \"Python raises TypeError when unhashable values like lists are put in a set or dict, while JS Set/Map happily stores objects by identity; explicitly detect non-primitive elements and throw the equivalent error instead of silently returning a result.\"\n]",
+    "input_tokens": 608,
+    "output_tokens": 269,
+    "latency_s": 6.431,
+    "stop_reason": "end_turn"
+  }
+}

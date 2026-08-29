@@ -1,0 +1,154 @@
+{
+  "config": {
+    "model": "claude-opus-5",
+    "mode": "auto",
+    "effort": "medium",
+    "memory": true,
+    "adversary": true,
+    "max_rounds": 4,
+    "dev_seed": 7,
+    "eval_seed": 1234
+  },
+  "totals": {
+    "baseline_equivalence": 0.5333333333333333,
+    "advanced_equivalence": 1.0,
+    "baseline_silent": 0.0,
+    "advanced_silent": 0.0,
+    "baseline_clean_tasks": 2,
+    "advanced_clean_tasks": 2,
+    "cases": 300,
+    "api": {
+      "calls": 6,
+      "cache_hits": 0,
+      "input_tokens": 2477,
+      "output_tokens": 4155,
+      "cost_usd": 0.11626,
+      "latency_s": 66.01839661799977
+    }
+  },
+  "learned_pitfalls": [],
+  "tasks": [
+    {
+      "task": "slugify",
+      "difficulty": "hard",
+      "domain": "cms",
+      "why_hard": "str.isalnum() accepts every Unicode letter and digit, so a /[a-z0-9]/ translation silently deletes non-Latin titles. Turkish dotted I lowercases differently.",
+      "baseline": {
+        "fn": "slugify",
+        "total": 140,
+        "equal": 0,
+        "divergent": 0,
+        "silent": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.09387154700016254,
+        "js_wall_s": 0.1288676320000377,
+        "infra_error": "javascript module failed to load: Cannot find package 'core-js' imported from /Users/pacyuzu/Documents/Frontier Engineering Challenge 2026/rosetta-proof/.rp_work/baseline/slugify.mjs",
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.0
+      },
+      "advanced": {
+        "fn": "slugify",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.12377413100011836,
+        "js_wall_s": 0.15664291500024774,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "adversarial-probe",
+          "total": 152,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": "12 proposed inputs added"
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 12.0,
+      "advanced_wall_s": 27.9,
+      "advanced_cost_usd": 0.04324
+    },
+    {
+      "task": "rank_scores",
+      "difficulty": "brutal",
+      "domain": "leaderboard",
+      "why_hard": "THE BRUTAL ONE. Stable sort on a compound key, tie detection by float equality where 0.0 == -0.0, and string ordering that differs between Python codepoint order and JS UTF-16 order.",
+      "baseline": {
+        "fn": "rank_scores",
+        "total": 160,
+        "equal": 160,
+        "divergent": 0,
+        "silent": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 453
+        },
+        "first_failures": [],
+        "py_wall_s": 0.16053887600037342,
+        "js_wall_s": 0.21135642200033544,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "rank_scores",
+        "total": 160,
+        "equal": 160,
+        "divergent": 0,
+        "silent": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 453
+        },
+        "first_failures": [],
+        "py_wall_s": 0.09425705300009213,
+        "js_wall_s": 0.12305298199999015,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 160,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 6.9,
+      "advanced_wall_s": 22.9,
+      "advanced_cost_usd": 0.04042
+    }
+  ]
+}

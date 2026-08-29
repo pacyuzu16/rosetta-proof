@@ -1,0 +1,24 @@
+{
+  "key": "665a96b061acc240f9d44cce3fd03780",
+  "tag": "adversary:rank_scores",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:53:48Z",
+  "request": {
+    "system": "You design inputs that break translations.\n\nYou see a Python function that has been ported to JavaScript. Propose inputs\nmost likely to expose a behavioural difference -- think about what this\nfunction does with boundaries, empties, negatives, precision, ordering, text\nencoding and duplicate keys.\n\nReply with a JSON array only. Each element is an array of positional arguments.\nUse JSON values; write a large integer as a JSON number. No commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "```python\ndef rank_scores(names, scores):\n    \"\"\"Competition ranking: ties share a rank and the next rank skips ahead.\"\"\"\n    if len(names) != len(scores):\n        raise ValueError(\"names and scores must be the same length\")\n    order = sorted(range(len(names)), key=lambda i: (-scores[i], names[i]))\n    out = []\n    prev_score, prev_rank = None, 0\n    for pos, i in enumerate(order, start=1):\n        if scores[i] == prev_score:\n            rank = prev_rank\n        else:\n            rank = pos\n            prev_rank, prev_score = rank, scores[i]\n        out.append({\"name\": names[i], \"score\": scores[i], \"rank\": rank})\n    return out\n\n```\n\nThe generic fuzzer already covers these shapes:\nlist[str], list[float] (boundaries, empties, unicode, 2**53)\n\nPropose up to 12 additional argument lists targeting this function's specific\nlogic. JSON array only."
+      }
+    ],
+    "max_tokens": 2000
+  },
+  "response": {
+    "text": "[[\"a\",\"b\"],[0,-0.0]]\n[[\"b\",\"a\"],[-0.0,0]]\n[[\"apple\",\"Apple\",\"APPLE\"],[5,5,5]]\n[[\"é\",\"e\",\"z\"],[1,1,1]]\n[[\"straße\",\"strasse\",\"STRASSE\"],[2,2,2]]\n[[\"a\",\"b\",\"c\"],[9007199254740993,9007199254740992,9007199254740992]]\n[[\"x\",\"y\"],[null,null]]\n[[\"a\",\"b\",\"c\"],[1,null,1]]\n[[\"a\",\"b\",\"c\",\"d\"],[3,3,2,2]]\n[[\"10\",\"9\",\"1\"],[1,1,1]]\n[[\"a\",\"b\",\"c\"],[\"10\",\"9\",\"2\"]]\n[[\"a\",\"b\"],[1]]",
+    "input_tokens": 465,
+    "output_tokens": 238,
+    "latency_s": 5.345,
+    "stop_reason": "end_turn"
+  }
+}

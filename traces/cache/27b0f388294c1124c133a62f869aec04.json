@@ -1,0 +1,24 @@
+{
+  "key": "27b0f388294c1124c133a62f869aec04",
+  "tag": "adversary:slugify",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:53:18Z",
+  "request": {
+    "system": "You design inputs that break translations.\n\nYou see a Python function that has been ported to JavaScript. Propose inputs\nmost likely to expose a behavioural difference -- think about what this\nfunction does with boundaries, empties, negatives, precision, ordering, text\nencoding and duplicate keys.\n\nReply with a JSON array only. Each element is an array of positional arguments.\nUse JSON values; write a large integer as a JSON number. No commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "```python\nimport unicodedata\n\n\ndef slugify(title):\n    \"\"\"URL slug: lowercased, accents stripped, runs of punctuation collapsed.\"\"\"\n    decomposed = unicodedata.normalize(\"NFKD\", title)\n    stripped = \"\".join(c for c in decomposed if not unicodedata.combining(c))\n    out = [ch if ch.isalnum() else \"-\" for ch in stripped.lower()]\n    slug = \"\".join(out)\n    while \"--\" in slug:\n        slug = slug.replace(\"--\", \"-\")\n    return slug.strip(\"-\")\n\n```\n\nThe generic fuzzer already covers these shapes:\nstr (boundaries, empties, unicode, 2**53)\n\nPropose up to 12 additional argument lists targeting this function's specific\nlogic. JSON array only."
+      }
+    ],
+    "max_tokens": 2000
+  },
+  "response": {
+    "text": "[\n  [\"Café Münster\"],\n  [\"ﬃ ligature test\"],\n  [\"Ⅻ Roman Numeral XII\"],\n  [\"①②③ circled digits\"],\n  [\"ｆｕｌｌｗｉｄｔｈ　ＡＢＣ\"],\n  [\"Straße in Köln\"],\n  [\"ＩＩＩ--___---!!!  ...end\"],\n  [\"Ⅾ½¼ fractions ²³ superscripts\"],\n  [\"日本語のタイトル 2024\"],\n  [\"ΣΊΣΥΦΟΣ ΆΛΦΑ\"],\n  [\"İstanbul ı dotless\"],\n  [\"---\\u0301combining-only\\u0301---\"]\n]",
+    "input_tokens": 404,
+    "output_tokens": 250,
+    "latency_s": 6.756,
+    "stop_reason": "end_turn"
+  }
+}

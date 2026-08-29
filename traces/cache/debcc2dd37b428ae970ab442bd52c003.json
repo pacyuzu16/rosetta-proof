@@ -1,0 +1,24 @@
+{
+  "key": "debcc2dd37b428ae970ab442bd52c003",
+  "tag": "lesson:invoice_total",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:33:29Z",
+  "request": {
+    "system": "You write short, transferable lessons for a code translator.\n\nA lesson is one sentence naming the trap and the fix, general enough to help on\na different function and specific enough to act on. Write nothing about the\nparticular function you just saw -- name the language behaviour.\n\nGood:  \"Array.prototype.sort() compares stringified elements by default; pass\n        (a, b) => a - b whenever sorting numbers.\"\nBad:   \"Be careful with sorting in the median function.\"\n\nReply with a JSON array of strings, at most 3. If nothing generalises,\nreply [].",
+    "messages": [
+      {
+        "role": "user",
+        "content": "These divergences were found and then fixed while translating\na Python function to JavaScript:\n\nFailing cases (one per divergence class):\n  input: [9007199254740999], [3], 0.0\n    [int_precision] at .subtotal_cents: python=27021597764222997 js=2.7021597764223e+16\n  input: [3, 1, 2], [3, 1, 2], 9007199254740992.0\n    [int_precision] at .total_cents: python=126100789566373902 js=1.261007895663739e+17\n\nDivergence classes actually observed: boundary_precision, int_precision.\nWrite lessons only about these. Do not add general advice about behaviour that was not observed here.\n\nWhat should a translator remember next time?"
+      }
+    ],
+    "max_tokens": 1500
+  },
+  "response": {
+    "text": "[\"JavaScript numbers are IEEE-754 doubles: integer arithmetic is only exact up to 2^53-1, so any Python int math whose products or sums can exceed that must be translated with BigInt (or a decimal library), not Number.\",\n \"Multiplication and accumulation amplify magnitude fast — even inputs well below 2^53 can produce out-of-range totals, so choose BigInt based on the worst-case result size, not the size of the inputs.\",\n \"Once values exceed 2^53, JS also formats them in exponential notation (2.7e+16) instead of full digits; emit exact integers via BigInt#toString() to match Python's textual output.\"]",
+    "input_tokens": 417,
+    "output_tokens": 251,
+    "latency_s": 6.605,
+    "stop_reason": "end_turn"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "key": "4a48d5a40ae6d75d903014fd94135d2e",
+  "tag": "adversary:truncate_words",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:06:17Z",
+  "request": {
+    "system": "You design inputs that break translations.\n\nYou see a Python function that has been ported to JavaScript. Propose inputs\nmost likely to expose a behavioural difference -- think about what this\nfunction does with boundaries, empties, negatives, precision, ordering, text\nencoding and duplicate keys.\n\nReply with a JSON array only. Each element is an array of positional arguments.\nUse JSON values; write a large integer as a JSON number. No commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "```python\ndef truncate_words(text, max_chars):\n    \"\"\"Trim to max_chars without splitting a word, adding an ellipsis if cut.\"\"\"\n    if max_chars <= 0:\n        return \"\"\n    if len(text) <= max_chars:\n        return text\n    cut = text[:max_chars]\n    if \" \" in cut:\n        cut = cut[:cut.rindex(\" \")]\n    return cut.rstrip() + \"…\"\n\n```\n\nThe generic fuzzer already covers these shapes:\nstr, int (boundaries, empties, unicode, 2**53)\n\nPropose up to 12 additional argument lists targeting this function's specific\nlogic. JSON array only."
+      }
+    ],
+    "max_tokens": 2000
+  },
+  "response": {
+    "text": "[\n  [\"hello world\", 11],\n  [\"hello world\", 10],\n  [\"hello  world\", 7],\n  [\"   leading spaces here\", 5],\n  [\"nospacesatallinthisstring\", 10],\n  [\"a b\", 2],\n  [\" abc\", 1],\n  [\"日本語のテキストです ここで切る\", 5],\n  [\"café naïve résumé\", 8],\n  [\"👍👍👍 emoji test string\", 5],\n  [\"e\\u0301cole ferme\\u0301e maintenant\", 9],\n  [\"word\\ttab\\nnewline separated\", 10]\n]",
+    "input_tokens": 362,
+    "output_tokens": 196,
+    "latency_s": 5.873,
+    "stop_reason": "end_turn"
+  }
+}

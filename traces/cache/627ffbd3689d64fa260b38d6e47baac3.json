@@ -1,0 +1,24 @@
+{
+  "key": "627ffbd3689d64fa260b38d6e47baac3",
+  "tag": "baseline:rank_scores",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:53:25Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef rank_scores(names, scores):\n    \"\"\"Competition ranking: ties share a rank and the next rank skips ahead.\"\"\"\n    if len(names) != len(scores):\n        raise ValueError(\"names and scores must be the same length\")\n    order = sorted(range(len(names)), key=lambda i: (-scores[i], names[i]))\n    out = []\n    prev_score, prev_rank = None, 0\n    for pos, i in enumerate(order, start=1):\n        if scores[i] == prev_score:\n            rank = prev_rank\n        else:\n            rank = pos\n            prev_rank, prev_score = rank, scores[i]\n        out.append({\"name\": names[i], \"score\": scores[i], \"rank\": rank})\n    return out\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nexport function rankScores(names, scores) {\n  if (names.length !== scores.length) {\n    throw new Error(\"names and scores must be the same length\");\n  }\n  const order = names.map((_, i) => i).sort((a, b) => {\n    if (scores[a] !== scores[b]) return scores[b] - scores[a];\n    if (names[a] < names[b]) return -1;\n    if (names[a] > names[b]) return 1;\n    return 0;\n  });\n\n  const out = [];\n  let prevScore = null;\n  let prevRank = 0;\n  let hasPrev = false;\n\n  order.forEach((i, idx) => {\n    const pos = idx + 1;\n    let rank;\n    if (hasPrev && scores[i] === prevScore) {\n      rank = prevRank;\n    } else {\n      rank = pos;\n      prevRank = rank;\n      prevScore = scores[i];\n      hasPrev = true;\n    }\n    out.push({ name: names[i], score: scores[i], rank });\n  });\n\n  return out;\n}\n\nexport { rankScores as rank_scores };\n```",
+    "input_tokens": 310,
+    "output_tokens": 477,
+    "latency_s": 6.385,
+    "stop_reason": "end_turn"
+  }
+}

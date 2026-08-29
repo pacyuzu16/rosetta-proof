@@ -1,0 +1,24 @@
+{
+  "key": "5fec83dcfbd26cd6de831c4cfddb5813",
+  "tag": "translate:diff_lists:mem=False",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:28:21Z",
+  "request": {
+    "system": "You port Python to JavaScript for production systems.\n\nYour output is judged by differential testing: both implementations are run on\nhundreds of generated inputs and every difference in observable behaviour is a\nfailure. Matching the source line by line is worth nothing if the behaviour\ndiverges on an edge case.\n\nPreserve, exactly:\n  - the return value for every input, including its type and structure\n  - which inputs raise, and roughly why (a thrown Error where Python raises)\n  - numeric results, including sign and precision\n  - the treatment of empty, absent and boundary inputs\n\nThe two languages disagree about arithmetic, ordering, text and collections in\nways that are invisible on typical inputs. Reason about where this specific\nfunction touches those seams before you write it.\n\nUse ES module syntax. Export each function under its original name. Reply with\nJavaScript code only, in a single fenced block, with no commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\n```python\ndef diff_lists(a, b):\n    \"\"\"What is only in a, only in b, and in both -- each deduplicated and sorted.\"\"\"\n    sa, sb = set(a), set(b)\n    return {\"only_a\": sorted(sa - sb), \"only_b\": sorted(sb - sa), \"both\": sorted(sa & sb)}\n\n```\n"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\nfunction pySet(arr) {\n  // Deduplicate using Python-like equality (1 === 1.0, True === 1).\n  const seen = new Map();\n  for (const x of arr) {\n    const key = normKey(x);\n    if (!seen.has(key)) seen.set(key, x);\n  }\n  return seen;\n}\n\nfunction normKey(x) {\n  if (typeof x === \"boolean\") return \"n:\" + (x ? 1 : 0);\n  if (typeof x === \"number\") return \"n:\" + x;\n  if (typeof x === \"bigint\") return \"n:\" + x.toString();\n  if (typeof x === \"string\") return \"s:\" + x;\n  if (x === null) return \"null\";\n  if (x === undefined) return \"undef\";\n  return \"o:\" + String(x);\n}\n\nfunction isNumberLike(x) {\n  return typeof x === \"number\" || typeof x === \"boolean\" || typeof x === \"bigint\";\n}\n\nfunction numVal(x) {\n  if (typeof x === \"boolean\") return x ? 1 : 0;\n  if (typeof x === \"bigint\") return Number(x);\n  return x;\n}\n\nfunction pySorted(values) {\n  const arr = values.slice();\n  arr.sort((a, b) => {\n    const an = isNumberLike(a);\n    const bn = isNumberLike(b);\n    if (an && bn) {\n      const x = numVal(a), y = numVal(b);\n      if (x < y) return -1;\n      if (x > y) return 1;\n      return 0;\n    }\n    if (typeof a === \"string\" && typeof b === \"string\") {\n      if (a < b) return -1;\n      if (a > b) return 1;\n      return 0;\n    }\n    throw new TypeError(\n      \"'<' not supported between instances of different types\"\n    );\n  });\n  return arr;\n}\n\nexport function diff_lists(a, b) {\n  const sa = pySet(a);\n  const sb = pySet(b);\n\n  const only_a = [];\n  const only_b = [];\n  const both = [];\n\n  for (const [k, v] of sa) {\n    if (sb.has(k)) both.push(v);\n    else only_a.push(v);\n  }\n  for (const [k, v] of sb) {\n    if (!sa.has(k)) only_b.push(v);\n  }\n\n  return {\n    only_a: pySorted(only_a),\n    only_b: pySorted(only_b),\n    both: pySorted(both),\n  };\n}\n```",
+    "input_tokens": 418,
+    "output_tokens": 1012,
+    "latency_s": 12.922,
+    "stop_reason": "end_turn"
+  }
+}

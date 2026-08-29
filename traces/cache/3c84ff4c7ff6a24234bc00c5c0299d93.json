@@ -1,0 +1,24 @@
+{
+  "key": "3c84ff4c7ff6a24234bc00c5c0299d93",
+  "tag": "adversary:diff_lists",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:10:54Z",
+  "request": {
+    "system": "You design inputs that break translations.\n\nYou see a Python function that has been ported to JavaScript. Propose inputs\nmost likely to expose a behavioural difference -- think about what this\nfunction does with boundaries, empties, negatives, precision, ordering, text\nencoding and duplicate keys.\n\nReply with a JSON array only. Each element is an array of positional arguments.\nUse JSON values; write a large integer as a JSON number. No commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "```python\ndef diff_lists(a, b):\n    \"\"\"What is only in a, only in b, and in both -- each deduplicated and sorted.\"\"\"\n    sa, sb = set(a), set(b)\n    return {\"only_a\": sorted(sa - sb), \"only_b\": sorted(sb - sa), \"both\": sorted(sa & sb)}\n\n```\n\nThe generic fuzzer already covers these shapes:\nlist[int], list[int] (boundaries, empties, unicode, 2**53)\n\nPropose up to 12 additional argument lists targeting this function's specific\nlogic. JSON array only."
+      }
+    ],
+    "max_tokens": 2000
+  },
+  "response": {
+    "text": "[[[1,true,1.0],[true,1]],[[0,false,-0.0],[false,0]],[[\"1\",1],[1,\"1\"]],[[10,9,\"a\",\"B\"],[\"b\",9]],[[2,1.5,-3,10],[10]],[[9007199254740993,9007199254740992],[9007199254740992]],[[null,0,false,\"\"],[null]],[[\"é\",\"e\\u0301\"],[\"é\"]],[[\"apple\",\"Apple\",\"banana\"],[\"APPLE\"]],[[[1,2],[1,2]],[[1,2]]],[[1.0000000000000002,1],[1]],[[-1,-2,\"-3\",3],[\"-3\",-2]]]",
+    "input_tokens": 335,
+    "output_tokens": 222,
+    "latency_s": 6.147,
+    "stop_reason": "end_turn"
+  }
+}

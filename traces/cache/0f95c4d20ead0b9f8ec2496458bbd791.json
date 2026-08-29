@@ -1,0 +1,24 @@
+{
+  "key": "0f95c4d20ead0b9f8ec2496458bbd791",
+  "tag": "lesson:compound_interest",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:09:43Z",
+  "request": {
+    "system": "You write short, transferable lessons for a code translator.\n\nA lesson is one sentence naming the trap and the fix, general enough to help on\na different function and specific enough to act on. Write nothing about the\nparticular function you just saw -- name the language behaviour.\n\nGood:  \"Array.prototype.sort() compares stringified elements by default; pass\n        (a, b) => a - b whenever sorting numbers.\"\nBad:   \"Be careful with sorting in the median function.\"\n\nReply with a JSON array of strings, at most 3. If nothing generalises,\nreply [].",
+    "messages": [
+      {
+        "role": "user",
+        "content": "These divergences were found and then fixed while translating\na Python function to JavaScript:\n\nFailing cases (one per divergence class):\n  input: 9007199254740993, 3, 3\n    [int_precision] at <return>: python=9015308166257252 js=9015308166257251\n\nFailing cases (one per divergence class):\n  input: 9007199254740993, 1, 1\n    [int_precision] at <return>: python=9008099974666467 js=9008099974666466\n  input: 100.5, 250, 4\n    [error_vs_value] at <return>: python=108.5 js=raised TypeError\n\nDivergence classes actually observed: error_vs_value, int_precision.\nWrite lessons only about these. Do not add general advice about behaviour that was not observed here.\n\nWhat should a translator remember next time?"
+      }
+    ],
+    "max_tokens": 1500
+  },
+  "response": {
+    "text": "[\"JavaScript Numbers are IEEE-754 doubles, so any integer arithmetic that can exceed 2^53 silently rounds; port Python int math to BigInt to keep exact results.\",\n \"BigInt cannot be mixed with Number in arithmetic or comparisons (it throws TypeError), so when converting to BigInt, first check the inputs are integral and keep a plain-Number code path for float arguments.\",\n \"When wrapping Python ints as BigInt, convert every operand and literal in the expression (including exponents, accumulators and returned values) and convert back with Number() only where a float result is expected.\"]",
+    "input_tokens": 443,
+    "output_tokens": 280,
+    "latency_s": 5.818,
+    "stop_reason": "end_turn"
+  }
+}

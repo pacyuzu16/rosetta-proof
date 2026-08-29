@@ -1,0 +1,24 @@
+{
+  "key": "3a3eca7a7783645065483cb428a09a8c",
+  "tag": "adversary:histogram",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T09:07:00Z",
+  "request": {
+    "system": "You design inputs that break translations.\n\nYou see a Python function that has been ported to JavaScript. Propose inputs\nmost likely to expose a behavioural difference -- think about what this\nfunction does with boundaries, empties, negatives, precision, ordering, text\nencoding and duplicate keys.\n\nReply with a JSON array only. Each element is an array of positional arguments.\nUse JSON values; write a large integer as a JSON number. No commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "```python\ndef histogram(values, n_buckets):\n    \"\"\"Count values into n equal-width buckets spanning min..max.\"\"\"\n    if n_buckets <= 0:\n        raise ValueError(\"n_buckets must be positive\")\n    if n_buckets > 10000:\n        raise ValueError(\"n_buckets too large\")\n    if not values:\n        return [0] * n_buckets\n    lo, hi = min(values), max(values)\n    counts = [0] * n_buckets\n    if lo == hi:\n        counts[0] = len(values)\n        return counts\n    width = (hi - lo) / n_buckets\n    for v in values:\n        idx = int((v - lo) / width)\n        if idx >= n_buckets:\n            idx = n_buckets - 1\n        counts[idx] += 1\n    return counts\n\n```\n\nThe generic fuzzer already covers these shapes:\nlist[float], int (boundaries, empties, unicode, 2**53)\n\nPropose up to 12 additional argument lists targeting this function's specific\nlogic. JSON array only."
+      }
+    ],
+    "max_tokens": 2000
+  },
+  "response": {
+    "text": "[[[], 3], [[0, 0, 0], 5], [[1, 2, 3], 0], [[1, 2, 3], -1], [[1, 2, 3], 10001], [[1, 2, 3], 10000], [[1e308, -1e308], 4], [[1, 2, 3, null], 3], [[true, false, true], 2], [[\"a\", \"b\", \"c\"], 2], [[0, 3000000000, 4294967296], 2], [[9007199254740992, 9007199254740993, 9007199254740994], 3]]",
+    "input_tokens": 480,
+    "output_tokens": 980,
+    "latency_s": 16.471,
+    "stop_reason": "end_turn"
+  }
+}

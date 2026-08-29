@@ -1,0 +1,24 @@
+{
+  "key": "7ade199960fe23dcc65cd5c9580cb741",
+  "tag": "baseline:invoice_total",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-29T08:55:24Z",
+  "request": {
+    "system": "You are an expert programmer who translates code between languages.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\nUse ES module syntax and export each function under its original name.\nReply with the JavaScript code only.\n\n```python\ndef invoice_total(unit_cents, qty, tax_rate):\n    \"\"\"Total an invoice. Prices are integer cents; tax_rate is a fraction.\"\"\"\n    if len(unit_cents) != len(qty):\n        raise ValueError(\"unit_cents and qty must be the same length\")\n    subtotal = 0\n    for price, count in zip(unit_cents, qty):\n        if count < 0:\n            raise ValueError(\"quantity cannot be negative\")\n        subtotal += price * count\n    tax = round(subtotal * tax_rate)\n    return {\"subtotal_cents\": subtotal, \"tax_cents\": tax, \"total_cents\": subtotal + tax}\n\n```"
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```javascript\n/**\n * Round half to even (banker's rounding), matching Python's built-in round()\n * for a single float argument. JavaScript's Math.round() rounds halves up,\n * so it cannot be used directly here.\n */\nfunction roundHalfEven(value) {\n  const floor = Math.floor(value);\n  const diff = value - floor;\n  if (diff > 0.5) return floor + 1;\n  if (diff < 0.5) return floor;\n  // Exactly .5 -> choose the even neighbour\n  return floor % 2 === 0 ? floor : floor + 1;\n}\n\n/**\n * Total an invoice. Prices are integer cents; taxRate is a fraction.\n *\n * @param {number[]} unitCents - Unit prices in integer cents.\n * @param {number[]} qty - Quantities, parallel to unitCents.\n * @param {number} taxRate - Tax rate as a fraction (e.g. 0.0825).\n * @returns {{subtotal_cents: number, tax_cents: number, total_cents: number}}\n */\nexport function invoice_total(unitCents, qty, taxRate) {\n  if (unitCents.length !== qty.length) {\n    throw new Error(\"unit_cents and qty must be the same length\");\n  }\n  let subtotal = 0;\n  for (let i = 0; i < unitCents.length; i++) {\n    const price = unitCents[i];\n    const count = qty[i];\n    if (count < 0) {\n      throw new Error(\"quantity cannot be negative\");\n    }\n    subtotal += price * count;\n  }\n  const tax = roundHalfEven(subtotal * taxRate);\n  return {\n    subtotal_cents: subtotal,\n    tax_cents: tax,\n    total_cents: subtotal + tax,\n  };\n}\n```",
+    "input_tokens": 293,
+    "output_tokens": 889,
+    "latency_s": 11.553,
+    "stop_reason": "end_turn"
+  }
+}
