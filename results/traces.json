@@ -44,42 +44,16 @@
       },
       {
         "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
+        "agent": "librarian",
+        "action": "extract-lessons",
         "tokens": {
-          "in": 1182,
-          "out": 2638
+          "in": 556,
+          "out": 262
         },
         "cached": false,
-        "cost_usd": 0.07186,
-        "latency_s": 32.19,
-        "note": "13 divergent cases shown"
-      },
-      {
-        "step": 4,
-        "agent": "repairer",
-        "action": "repair-round-2",
-        "tokens": {
-          "in": 1736,
-          "out": 3469
-        },
-        "cached": false,
-        "cost_usd": 0.09541,
-        "latency_s": 42.44,
-        "note": "8 divergent cases shown"
-      },
-      {
-        "step": 5,
-        "agent": "repairer",
-        "action": "repair-round-3",
-        "tokens": {
-          "in": 1736,
-          "out": 3469
-        },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 42.44,
-        "note": "8 divergent cases shown"
+        "cost_usd": 0.00933,
+        "latency_s": 6.81,
+        "note": ""
       }
     ]
   },
@@ -105,13 +79,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 495,
-          "out": 724
+          "in": 772,
+          "out": 1796
         },
         "cached": false,
-        "cost_usd": 0.02057,
-        "latency_s": 9.77,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.04876,
+        "latency_s": 21.84,
+        "note": "3 learned lessons in context"
       },
       {
         "step": 2,
@@ -128,42 +102,16 @@
       },
       {
         "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
+        "agent": "librarian",
+        "action": "extract-lessons",
         "tokens": {
-          "in": 985,
-          "out": 1211
+          "in": 516,
+          "out": 379
         },
         "cached": false,
-        "cost_usd": 0.0352,
-        "latency_s": 14.62,
-        "note": "23 divergent cases shown"
-      },
-      {
-        "step": 4,
-        "agent": "repairer",
-        "action": "repair-round-2",
-        "tokens": {
-          "in": 1285,
-          "out": 6160
-        },
-        "cached": false,
-        "cost_usd": 0.16043,
-        "latency_s": 79.93,
-        "note": "10 divergent cases shown"
-      },
-      {
-        "step": 5,
-        "agent": "repairer",
-        "action": "repair-round-3",
-        "tokens": {
-          "in": 1285,
-          "out": 6160
-        },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 79.93,
-        "note": "10 divergent cases shown"
+        "cost_usd": 0.01205,
+        "latency_s": 7.38,
+        "note": ""
       }
     ]
   },
@@ -189,13 +137,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 494,
-          "out": 1300
+          "in": 1113,
+          "out": 3589
         },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 20.21,
-        "note": "0 learned lessons in context"
+        "cached": false,
+        "cost_usd": 0.09529,
+        "latency_s": 47.48,
+        "note": "6 learned lessons in context"
       },
       {
         "step": 2,
@@ -234,13 +182,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 443,
-          "out": 1630
+          "in": 1062,
+          "out": 2261
         },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 20.14,
-        "note": "0 learned lessons in context"
+        "cached": false,
+        "cost_usd": 0.06184,
+        "latency_s": 28.73,
+        "note": "6 learned lessons in context"
       },
       {
         "step": 2,
@@ -257,29 +205,16 @@
       },
       {
         "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
+        "agent": "librarian",
+        "action": "extract-lessons",
         "tokens": {
-          "in": 1365,
-          "out": 1945
+          "in": 347,
+          "out": 253
         },
         "cached": false,
-        "cost_usd": 0.05545,
-        "latency_s": 22.49,
-        "note": "1 divergent cases shown"
-      },
-      {
-        "step": 4,
-        "agent": "repairer",
-        "action": "repair-round-2",
-        "tokens": {
-          "in": 1365,
-          "out": 1945
-        },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 22.49,
-        "note": "1 divergent cases shown"
+        "cost_usd": 0.00806,
+        "latency_s": 7.76,
+        "note": ""
       }
     ]
   },
@@ -305,13 +240,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 384,
-          "out": 252
+          "in": 1249,
+          "out": 606
         },
         "cached": false,
-        "cost_usd": 0.00822,
-        "latency_s": 5.19,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.0214,
+        "latency_s": 8.33,
+        "note": "9 learned lessons in context"
       },
       {
         "step": 2,
@@ -325,19 +260,6 @@
         "cost_usd": 0.0,
         "latency_s": 7.0,
         "note": ""
-      },
-      {
-        "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
-        "tokens": {
-          "in": 491,
-          "out": 492
-        },
-        "cached": false,
-        "cost_usd": 0.01476,
-        "latency_s": 8.46,
-        "note": "130 divergent cases shown"
       }
     ]
   },
@@ -363,13 +285,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 450,
-          "out": 1068
+          "in": 1315,
+          "out": 1306
         },
         "cached": false,
-        "cost_usd": 0.02895,
-        "latency_s": 16.65,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.03923,
+        "latency_s": 15.44,
+        "note": "9 learned lessons in context"
       },
       {
         "step": 2,
@@ -408,13 +330,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 566,
-          "out": 455
+          "in": 1431,
+          "out": 1314
         },
         "cached": false,
-        "cost_usd": 0.01421,
-        "latency_s": 6.73,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.04,
+        "latency_s": 14.89,
+        "note": "9 learned lessons in context"
       },
       {
         "step": 2,
@@ -431,55 +353,16 @@
       },
       {
         "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
+        "agent": "librarian",
+        "action": "extract-lessons",
         "tokens": {
-          "in": 959,
-          "out": 2098
+          "in": 339,
+          "out": 332
         },
         "cached": false,
-        "cost_usd": 0.05724,
-        "latency_s": 26.38,
-        "note": "5 divergent cases shown"
-      },
-      {
-        "step": 4,
-        "agent": "repairer",
-        "action": "repair-round-2",
-        "tokens": {
-          "in": 1305,
-          "out": 4752
-        },
-        "cached": false,
-        "cost_usd": 0.12532,
-        "latency_s": 57.44,
-        "note": "2 divergent cases shown"
-      },
-      {
-        "step": 5,
-        "agent": "repairer",
-        "action": "repair-round-3",
-        "tokens": {
-          "in": 2080,
-          "out": 8000
-        },
-        "cached": false,
-        "cost_usd": 0.2104,
-        "latency_s": 104.26,
-        "note": "1 divergent cases shown"
-      },
-      {
-        "step": 6,
-        "agent": "repairer",
-        "action": "repair-round-4",
-        "tokens": {
-          "in": 2080,
-          "out": 8000
-        },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 104.26,
-        "note": "1 divergent cases shown"
+        "cost_usd": 0.01,
+        "latency_s": 7.32,
+        "note": ""
       }
     ]
   },
@@ -505,13 +388,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 493,
-          "out": 924
+          "in": 1625,
+          "out": 1664
         },
         "cached": false,
-        "cost_usd": 0.02557,
-        "latency_s": 13.63,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.04972,
+        "latency_s": 18.81,
+        "note": "12 learned lessons in context"
       },
       {
         "step": 2,
@@ -528,55 +411,16 @@
       },
       {
         "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
+        "agent": "librarian",
+        "action": "extract-lessons",
         "tokens": {
-          "in": 830,
-          "out": 2578
+          "in": 395,
+          "out": 264
         },
         "cached": false,
-        "cost_usd": 0.0686,
-        "latency_s": 34.46,
-        "note": "9 divergent cases shown"
-      },
-      {
-        "step": 4,
-        "agent": "repairer",
-        "action": "repair-round-2",
-        "tokens": {
-          "in": 1110,
-          "out": 2741
-        },
-        "cached": false,
-        "cost_usd": 0.07408,
-        "latency_s": 32.85,
-        "note": "7 divergent cases shown"
-      },
-      {
-        "step": 5,
-        "agent": "repairer",
-        "action": "repair-round-3",
-        "tokens": {
-          "in": 1779,
-          "out": 8000
-        },
-        "cached": false,
-        "cost_usd": 0.20889,
-        "latency_s": 117.18,
-        "note": "6 divergent cases shown"
-      },
-      {
-        "step": 6,
-        "agent": "repairer",
-        "action": "repair-round-4",
-        "tokens": {
-          "in": 1779,
-          "out": 8000
-        },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 117.18,
-        "note": "6 divergent cases shown"
+        "cost_usd": 0.00857,
+        "latency_s": 6.23,
+        "note": ""
       }
     ]
   },
@@ -602,13 +446,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 418,
-          "out": 1012
+          "in": 1781,
+          "out": 3401
         },
         "cached": false,
-        "cost_usd": 0.02739,
-        "latency_s": 12.92,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.09393,
+        "latency_s": 39.26,
+        "note": "15 learned lessons in context"
       },
       {
         "step": 2,
@@ -625,29 +469,16 @@
       },
       {
         "step": 3,
-        "agent": "repairer",
-        "action": "repair-round-1",
+        "agent": "librarian",
+        "action": "extract-lessons",
         "tokens": {
-          "in": 1370,
-          "out": 8000
+          "in": 589,
+          "out": 301
         },
         "cached": false,
-        "cost_usd": 0.20685,
-        "latency_s": 103.82,
-        "note": "68 divergent cases shown"
-      },
-      {
-        "step": 4,
-        "agent": "repairer",
-        "action": "repair-round-2",
-        "tokens": {
-          "in": 1370,
-          "out": 8000
-        },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 103.82,
-        "note": "68 divergent cases shown"
+        "cost_usd": 0.01047,
+        "latency_s": 6.48,
+        "note": ""
       }
     ]
   },
@@ -673,13 +504,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 548,
-          "out": 1176
+          "in": 2194,
+          "out": 2482
         },
-        "cached": true,
-        "cost_usd": 0.0,
-        "latency_s": 16.95,
-        "note": "0 learned lessons in context"
+        "cached": false,
+        "cost_usd": 0.07302,
+        "latency_s": 30.64,
+        "note": "18 learned lessons in context"
       },
       {
         "step": 2,
@@ -718,13 +549,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 596,
-          "out": 495
+          "in": 2242,
+          "out": 518
         },
         "cached": false,
-        "cost_usd": 0.01536,
-        "latency_s": 7.38,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.02416,
+        "latency_s": 7.61,
+        "note": "18 learned lessons in context"
       },
       {
         "step": 2,
@@ -763,13 +594,13 @@
         "agent": "translator",
         "action": "translate",
         "tokens": {
-          "in": 361,
-          "out": 665
+          "in": 2007,
+          "out": 606
         },
         "cached": false,
-        "cost_usd": 0.01843,
-        "latency_s": 10.61,
-        "note": "0 learned lessons in context"
+        "cost_usd": 0.02518,
+        "latency_s": 8.54,
+        "note": "18 learned lessons in context"
       },
       {
         "step": 2,

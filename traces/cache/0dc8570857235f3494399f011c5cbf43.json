@@ -1,0 +1,24 @@
+{
+  "key": "0dc8570857235f3494399f011c5cbf43",
+  "tag": "lesson:diff_lists",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-30T08:14:29Z",
+  "request": {
+    "system": "You write short, transferable lessons for a code translator.\n\nA lesson is one sentence naming the trap and the fix, general enough to help on\na different function and specific enough to act on. Write nothing about the\nparticular function you just saw -- name the language behaviour.\n\nGood:  \"Array.prototype.sort() compares stringified elements by default; pass\n        (a, b) => a - b whenever sorting numbers.\"\nBad:   \"Be careful with sorting in the median function.\"\n\nReply with a JSON array of strings, at most 3. If nothing generalises,\nreply [].",
+    "messages": [
+      {
+        "role": "user",
+        "content": "These divergences were found and then fixed while translating\na Python function to JavaScript:\n\nFailing cases (one per divergence class):\n  input: [9007199254740992, 9007199254740993], [9007199254740992]\n    [length] at .only_a: python=len=1 js=len=0\n  input: [-290, 251, -554, 682057661119967107, 877], [131069016824033375]\n    [int_precision] at .only_a[4]: python=682057661119967107 js=6.820576611199671e+17\n\nDivergence classes actually observed: boundary_precision, length.\nWrite lessons only about these. Do not add general advice about behaviour that was not observed here.\n\nWhat should a translator remember next time?"
+      }
+    ],
+    "max_tokens": 1500
+  },
+  "response": {
+    "text": "[\"JavaScript Numbers are IEEE-754 doubles, so any integer beyond ±2^53−1 loses precision on parse and arithmetic: translate Python int inputs/outputs that may exceed that range as BigInt (or strings) rather than Number.\",\"Set/Map membership and deduplication in JavaScript key on the rounded double value, so two distinct large integers can collapse into one key and shrink result lengths; key such collections by BigInt or string form to preserve Python's exact-integer semantics.\",\"When emitting large integers, avoid Number's default stringification (which switches to exponential notation around 1e21 and prints rounded mantissas); serialize via BigInt.toString() to match Python's exact decimal output.\"]",
+    "input_tokens": 410,
+    "output_tokens": 284,
+    "latency_s": 5.827,
+    "stop_reason": "end_turn"
+  }
+}

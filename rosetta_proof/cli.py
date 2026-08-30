@@ -72,6 +72,9 @@ def _run_label(args) -> str:
         return "nomemory"
     if getattr(args, "no_adversary", False):
         return "noadversary"
+    rounds = getattr(args, "max_rounds", 4)
+    if rounds != 4:
+        return f"rounds{rounds}"
     return "main"
 
 
@@ -116,7 +119,10 @@ def cmd_trace(args) -> int:
                        f"{r['equivalence_rate']:.1%} | {r['accepted']} | {r['note'] or ''} |")
         out.append("")
 
-    out += ["## Every model call, in order", ""]
+    out += ["## Every model call, in order", "",
+            "_The response cache holds calls from every arm that ran, so both "
+            "the memory-enabled and ablation variants of a translation appear "
+            "here. The `mem=` suffix on a tag distinguishes them._", ""]
     for i, d in enumerate(entries, 1):
         role = d["tag"].split(":")[0]
         req, res = d["request"], d["response"]
@@ -249,9 +255,15 @@ def cmd_eval(args) -> int:
               f"({d*100:+.1f}pp, {len(adv.rounds)} rounds)")
 
     _report(rows, client, memory, started, args)
-    (RESULTS / "traces.json").write_text(json.dumps(traces, indent=2), encoding="utf-8")
+
+    # Same lesson as the translations directory: every run gets its own
+    # artifact paths. An ablation silently overwriting the main run's learned
+    # library or trajectories is the Stage 13 bug wearing a different hat.
+    suffix = "" if label == "main" else f"_{label}"
+    (RESULTS / f"traces{suffix}.json").write_text(
+        json.dumps(traces, indent=2), encoding="utf-8")
     if memory.enabled:
-        memory.save(RESULTS / "learned_pitfalls.json")
+        memory.save(RESULTS / f"learned_pitfalls{suffix}.json")
     return 0
 
 

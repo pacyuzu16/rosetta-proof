@@ -7,7 +7,6 @@ every claim the agent makes downstream is backed by something a judge can rerun.
 
 from __future__ import annotations
 
-import time
 from collections import Counter
 from dataclasses import dataclass, field, asdict
 from pathlib import Path

@@ -19,6 +19,8 @@ Baseline scored **71.7%**, the agent **91.7%**.
 
 ## Every model call, in order
 
+_The response cache holds calls from every arm that ran, so both the memory-enabled and ablation variants of a translation appear here. The `mem=` suffix on a tag distinguishes them._
+
 ### 1. `baseline` — tag `baseline:invoice_total`
 
 *293 in / 889 out · 11.553s · stop `end_turn`*
@@ -1370,7 +1372,282 @@ function outNum(b) {
 // ---------- translated function -----------
 ```
 
-### 9. `lesson` — tag `lesson:invoice_total`
+### 9. `repair` — tag `repair:invoice_total:r2`
+
+*1986 in / 5870 out · 70.101s · stop `end_turn`*
+
+<details><summary>Instructions given to this agent</summary>
+
+```
+You repair a JavaScript translation that provably diverges
+from its Python source.
+
+You are given real failing cases: the input, what Python returned, and what
+your JavaScript returned. These came from running both. They are facts.
+
+Fix the underlying cause, not the reported case. A patch that special-cases the
+listed inputs will fail the next round on inputs you have not seen.
+
+Do not "fix" behaviour that was already correct -- regressions cost more than
+the bug you are chasing. Reply with the complete corrected module as a single
+fenced JavaScript block, no commentary.
+```
+
+</details>
+
+<details><summary>What it was shown</summary>
+
+```
+Python source:
+
+```python
+def invoice_total(unit_cents, qty, tax_rate):
+    """Total an invoice. Prices are integer cents; tax_rate is a fraction."""
+    if len(unit_cents) != len(qty):
+        raise ValueError("unit_cents and qty must be the same length")
+    subtotal = 0
+    for price, count in zip(unit_cents, qty):
+        if count < 0:
+            raise ValueError("quantity cannot be negative")
+        subtotal += price * count
+    tax = round(subtotal * tax_rate)
+    return {"subtotal_cents": subtotal, "tax_cents": tax, "total_cents": subtotal + tax}
+
+```
+
+Your current JavaScript:
+
+```javascript
+// Exact-integer aware port of the Python `invoice_total`.
+//
+// Python integers are arbitrary precision, so the subtotal/total must be
+// computed with BigInt whenever the inputs are integral.  Only the
+// `subtotal * tax_rate` product goes through IEEE-754 doubles, exactly as
+// CPython does when multiplying an int by a float.
+
+const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
+const MIN_SAFE = -MAX_SAFE;
+
+function isIntegral(v) {
+  return typeof v === "bigint" || (typeof v === "number" && Number.isInteger(v));
+}
+
+function toBig(v) {
+  return typeof v === "bigint" ? v : BigInt(v);
+}
+
+// Python's round() on a float: round-half-to-even, exact integer result.
+function pyRoundToBigInt(x) {
+  if (typeof x === "bigint") return x;
+  if (typeof x !== "number") {
+    throw new TypeError("expected a number");
+  }
+  if (Number.isNaN(x)) {
+    throw new Error("ValueError: cannot convert float NaN to integer");
+  }
+  if (!Number.isFinite(x)) {
+    throw new Error("OverflowError: cannot convert float infinity to integer");
+  }
+  if (Number.isInteger(x)) {
+    // Already integral (covers every |x| >= 2**52); BigInt() is exact here.
+    return BigInt(x);
+  }
+  const f = Math.floor(x);
+  const d = x - f;
+  let r;
+  if (d < 0.5) {
+    r = f;
+  } else if (d > 0.5) {
+    r = f + 1;
+  } else {
+    r = (Math.abs(f % 2) === 0) ? f : f + 1;
+  }
+  return BigInt(r);
+}
+
+// Round-half-to-even producing a JS number (float fallback path).
+function pyRoundToNumber(x) {
+  const b = pyRoundToBigInt(x);
+  return Number(b);
+}
+
+function normalize(b) {
+  if (typeof b !== "bigint") return b;
+  if (b <= MAX_SAFE && b >= MIN_SAFE) return Number(b);
+  return b;
+}
+
+export function invoice_total(unit_cents, qty, tax_rate) {
+  const n1 = unit_cents.length;
+  const n2 = qty.length;
+  if (n1 !== n2) {
+    throw new Error("unit_cents and qty must be the same length");
+  }
+
+  const n = n1;
+
+  let allIntegral = true;
+  for (let i = 0; i < n; i++) {
+    if (!isIntegral(unit_cents[i]) || !isIntegral(qty[i])) {
+      allIntegral = false;
+      break;
+    }
+  }
+
+  if (allIntegral) {
+    let subtotal = 0n;
+    for (let i = 0; i < n; i++) {
+      const price = toBig(unit_cents[i]);
+      const count = toBig(qty[i]);
+      if (count < 0n) {
+        throw new Error("quantity cannot be negative");
+      }
+      subtotal += price * count;
+    }
+
+    let tax;
+    if (typeof tax_rate === "bigint") {
+      tax
+```
+
+</details>
+
+**It produced:**
+
+```javascript
+```javascript
+// Exact-integer aware port of the Python `invoice_total`.
+//
+// Python integers are arbitrary precision, so the subtotal/total must be
+// computed exactly (BigInt) whenever the inputs are integral.  Values may
+// arrive as JS numbers, BigInts, or decimal strings (a JSON reviver that
+// preserves large integers hands them over as strings/BigInts, because a
+// double cannot hold integers above 2**53 without rounding).  Only the
+// `subtotal * tax_rate` product goes through IEEE-754 doubles, exactly as
+// CPython does when multiplying an int by a float.
+
+const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
+const MIN_SAFE = -MAX_SAFE;
+
+const INT_STRING = /^[+-]?\d+$/;
+const FLOAT_STRING = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
+// Is this value an exact integer we can carry through BigInt arithmetic
+// without losing information?
+function isIntegral(v) {
+  if (typeof v === "bigint") return true;
+  if (typeof v === "number") return Number.isInteger(v);
+  if (typeof v === "string") {
+    const s = v.trim();
+    return s.length > 0 && INT_STRING.test(s);
+  }
+  return false;
+}
+
+function toBig(v) {
+  if (typeof v === "bigint") return v;
+  if (typeof v === "string") return BigInt(v.trim());
+  if (typeof v === "number") {
+    if (!Number.isInteger(v)) {
+      throw new TypeError("expected an integral value");
+    }
+    return BigInt(v);
+  }
+  throw new TypeError("expected an integral value");
+}
+
+function toNumber(v) {
+  if (typeof v === "bigint") return Number(v);
+  if (typeof v === "number") return v;
+  if (typeof v === "string") {
+    const s = v.trim();
+    if (!FLOAT_STRING.test(s) && !INT_STRING.test(s)) {
+      throw new TypeError("could not convert string to float: " + v);
+    }
+    return Number(s);
+  }
+  throw new TypeError("expected a number");
+}
+
+// Python's round() on a float: round-half-to-even, exact integer result.
+function pyRoundToBigInt(x) {
+  if (typeof x === "bigint") return x;
+  if (typeof x !== "number") {
+    throw new TypeError("expected a number");
+  }
+  if (Number.isNaN(x)) {
+    throw new Error("ValueError: cannot convert float NaN to integer");
+  }
+  if (!Number.isFinite(x)) {
+    throw new Error("OverflowError: cannot convert float infinity to integer");
+  }
+  if (Number.isInteger(x)) {
+    // Already integral (covers every |x| >= 2**52); BigInt() is exact here.
+    return BigInt(x);
+  }
+  const f = Math.floor(x);
+  const d = x - f;
+  let r;
+  if (d < 0.5) {
+    r = f;
+  } else if (d > 0.5) {
+    r = f + 1;
+  } else {
+    
+```
+
+### 10. `lesson` — tag `lesson:invoice_total`
+
+*417 in / 251 out · 6.605s · stop `end_turn`*
+
+<details><summary>Instructions given to this agent</summary>
+
+```
+You write short, transferable lessons for a code translator.
+
+A lesson is one sentence naming the trap and the fix, general enough to help on
+a different function and specific enough to act on. Write nothing about the
+particular function you just saw -- name the language behaviour.
+
+Good:  "Array.prototype.sort() compares stringified elements by default; pass
+        (a, b) => a - b whenever sorting numbers."
+Bad:   "Be careful with sorting in the median function."
+
+Reply with a JSON array of strings, at most 3. If nothing generalises,
+reply [].
+```
+
+</details>
+
+<details><summary>What it was shown</summary>
+
+```
+These divergences were found and then fixed while translating
+a Python function to JavaScript:
+
+Failing cases (one per divergence class):
+  input: [9007199254740999], [3], 0.0
+    [int_precision] at .subtotal_cents: python=27021597764222997 js=2.7021597764223e+16
+  input: [3, 1, 2], [3, 1, 2], 9007199254740992.0
+    [int_precision] at .total_cents: python=126100789566373902 js=1.261007895663739e+17
+
+Divergence classes actually observed: boundary_precision, int_precision.
+Write lessons only about these. Do not add general advice about behaviour that was not observed here.
+
+What should a translator remember next time?
+```
+
+</details>
+
+**It produced:**
+
+```javascript
+["JavaScript numbers are IEEE-754 doubles: integer arithmetic is only exact up to 2^53-1, so any Python int math whose products or sums can exceed that must be translated with BigInt (or a decimal library), not Number.",
+ "Multiplication and accumulation amplify magnitude fast — even inputs well below 2^53 can produce out-of-range totals, so choose BigInt based on the worst-case result size, not the size of the inputs.",
+ "Once values exceed 2^53, JS also formats them in exponential notation (2.7e+16) instead of full digits; emit exact integers via BigInt#toString() to match Python's textual output."]
+```
+
+### 11. `lesson` — tag `lesson:invoice_total`
 
 *415 in / 231 out · 5.844s · stop `end_turn`*
 
@@ -1423,4 +1700,63 @@ What should a translator remember next time?
   "When switching to BigInt, keep every operand in the chain as BigInt (literals like 3n, conversions via BigInt(x)) since mixing BigInt and Number throws, and convert back to Number only where the value is provably small.",
   "Large Numbers stringify in exponential form (e.g. 2.7021597764223e+16), so any output that must match Python's exact integer text should be produced from BigInt.toString() rather than from a float."
 ]
+```
+
+### 12. `lesson` — tag `lesson:invoice_total`
+
+*556 in / 262 out · 6.808s · stop `end_turn`*
+
+<details><summary>Instructions given to this agent</summary>
+
+```
+You write short, transferable lessons for a code translator.
+
+A lesson is one sentence naming the trap and the fix, general enough to help on
+a different function and specific enough to act on. Write nothing about the
+particular function you just saw -- name the language behaviour.
+
+Good:  "Array.prototype.sort() compares stringified elements by default; pass
+        (a, b) => a - b whenever sorting numbers."
+Bad:   "Be careful with sorting in the median function."
+
+Reply with a JSON array of strings, at most 3. If nothing generalises,
+reply [].
+```
+
+</details>
+
+<details><summary>What it was shown</summary>
+
+```
+These divergences were found and then fixed while translating
+a Python function to JavaScript:
+
+Failing cases (one per divergence class):
+  input: [9007199254740999], [3], 0.0
+    [int_precision] at .subtotal_cents: python=27021597764222997 js=2.7021597764223e+16
+  input: [3, 1, 2], [3, 1, 2], 9007199254740992.0
+    [int_precision] at .total_cents: python=126100789566373902 js=1.261007895663739e+17
+
+Failing cases (one per divergence class):
+  input: [9007199254740999], [3], 0.0
+    [int_precision] at .subtotal_cents: python=27021597764222997 js=2.7021597764223e+16
+  input: [3, 1, 2], [3, 1, 2], 9007199254740992.0
+    [int_precision] at .total_cents: python=126100789566373902 js=1.261007895663739e+17
+
+Divergence classes actually observed: boundary_precision, int_precision.
+Write lessons only about these. Do not add general advice about behaviour that was not observed here.
+
+What should a translator remember next time?
+```
+
+</details>
+
+**It produced:**
+
+```javascript
+["Python ints are arbitrary-precision while JS numbers lose exactness above 2**53; use BigInt for any accumulation (sums, products, price*quantity totals) whose magnitude can exceed Number.MAX_SAFE_INTEGER.",
+
+"Mixing a float parameter into an integer computation in JS silently keeps everything in double precision; convert such inputs to BigInt (e.g. BigInt(Math.trunc(x))) before combining them with exact integer arithmetic.",
+
+"Large JS numbers stringify in exponential form (1.261e+17) whereas Python prints full digits; produce exact integer results as BigInt (or a digit string) so serialized output matches Python's."]
 ```

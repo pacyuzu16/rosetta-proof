@@ -31,25 +31,24 @@
     }
   },
   "learned_pitfalls": [
-    "JavaScript Numbers are IEEE-754 doubles, so integer arithmetic silently loses precision beyond 2^53-1 while Python ints are arbitrary precision; translate integer math that can exceed that range using BigInt.",
-    "When switching to BigInt, keep every operand in the chain as BigInt (literals like 3n, conversions via BigInt(x)) since mixing BigInt and Number throws, and convert back to Number only where the value is provably small.",
-    "Large Numbers stringify in exponential form (e.g. 2.7021597764223e+16), so any output that must match Python's exact integer text should be produced from BigInt.toString() rather than from a float.",
-    "JavaScript Numbers are IEEE-754 doubles, so any integer input beyond \u00b12^53 silently rounds (e.g. 9007199254740993 becomes ...992); when a Python function may receive arbitrary-precision ints, accept and carry them as BigInt (or strings) rather than Number.",
-    "Python's // and math.ceil on ints are exact at any magnitude; emulating them in JS with Math.floor/Math.ceil of a float quotient loses low-order bits for large operands \u2014 use BigInt division with an explicit remainder correction ((a + b - 1n) / b for ceiling of positives, and floor-adjust for negative operands since BigInt division truncates toward zero).",
-    "Mixing BigInt and Number, or converting a BigInt result back with Number(), reintroduces rounding and can also change formatting (e.g. Python prints 3.3333333333333335e+21 where a BigInt prints all digits); decide per output field whether the Python value is an exact int or a float and produce matching type and precision.",
-    "When switching to BigInt for exact integer math, keep the whole pipeline in BigInt \u2014 literals need the `n` suffix, `Number`/`BigInt` may not be mixed in arithmetic or comparisons, and `/` truncates \u2014 rather than converting back to Number at the end, which reintroduces the rounding.",
-    "Beware that precision loss can enter at parse time too: an oversized integer literal or JSON.parse of a big number is already rounded before your code runs, so accept such inputs as strings or BigInt values.",
-    "Python `set`/`dict` iteration order is not JavaScript's: JS Set/Map preserve insertion order while CPython sets of small ints happen to come out ascending \u2014 never rely on incidental ordering; sort explicitly (with a numeric comparator) before building the result so no element ends up missing or out of place.",
-    "JS object keys are coerced to strings, so distinct Python dict keys like 1 and '1' (or 1 and 1.0, True and 1) collapse into one entry and lose elements \u2014 use a Map, or key by a type-tagged string such as `${typeof v}:${v}`, to keep them separate.",
-    "When the Python code deduplicates before producing output, mirror the exact membership test: Python `in` uses __eq__/__hash__ (1 == 1.0 == True), whereas JS Set uses SameValueZero, so counts and resulting arrays can differ in length.",
-    "JavaScript Numbers are IEEE-754 doubles, so any integer arithmetic that can exceed 2^53 (sums, products, or values read straight from input) silently rounds; translate Python's arbitrary-precision ints to BigInt (and convert back only when the result is provably small).",
-    "When mixing BigInt with literals or Math.* helpers, keep every operand a BigInt (use 0n, 1n, and integer division with /) so you don't reintroduce float rounding or a TypeError mid-computation.",
-    "Python raises on conditions JavaScript quietly returns a value for (division by zero yields Infinity/NaN, out-of-range indexing yields undefined); add explicit checks that throw so error-vs-value behaviour matches.",
-    "BigInt cannot be mixed with Number in arithmetic or comparisons (it throws TypeError), so when converting to BigInt, first check the inputs are integral and keep a plain-Number code path for float arguments.",
-    "When wrapping Python ints as BigInt, convert every operand and literal in the expression (including exponents, accumulators and returned values) and convert back with Number() only where a float result is expected.",
-    "JavaScript numbers are IEEE-754 doubles, so any Python int beyond 2**53 loses precision and distinct values collapse to equal ones; translate integer-valued data with BigInt (or keep the exact decimal string) when inputs may exceed Number.MAX_SAFE_INTEGER.",
-    "Set/Map membership in JS keys on numeric value, so two Python ints that differ only above 2**53 become one entry and set-difference results shrink; deduplicate on an exact key (BigInt or string form) to preserve element counts.",
-    "Python raises TypeError when unhashable values like lists are put in a set or dict, while JS Set/Map happily stores objects by identity; explicitly detect non-primitive elements and throw the equivalent error instead of silently returning a result."
+    "Python ints are arbitrary-precision while JS numbers lose exactness above 2**53; use BigInt for any accumulation (sums, products, price*quantity totals) whose magnitude can exceed Number.MAX_SAFE_INTEGER.",
+    "Mixing a float parameter into an integer computation in JS silently keeps everything in double precision; convert such inputs to BigInt (e.g. BigInt(Math.trunc(x))) before combining them with exact integer arithmetic.",
+    "Large JS numbers stringify in exponential form (1.261e+17) whereas Python prints full digits; produce exact integer results as BigInt (or a digit string) so serialized output matches Python's.",
+    "JavaScript Numbers are IEEE-754 doubles, so any integer input beyond \u00b12^53 silently rounds (e.g. 9007199254740993 \u2192 ...992); use BigInt for arithmetic that must reproduce Python's arbitrary-precision ints, and parse such literals as BigInt rather than through Number.",
+    "Python's `//` and `math.ceil(a/b)` on ints are exact at any magnitude, while JS `Math.floor(a/b)` / `Math.ceil(a/b)` first computes a lossy float quotient; emulate with BigInt division plus a remainder correction for negative operands (BigInt `/` truncates toward zero, Python `//` floors).",
+    "Mixing BigInt and float paths changes output formatting and value class: Python keeps `int/int` as a float (e.g. 3.3333333333333335e+21) but exact ints stay exact, so decide per-operation whether the Python result is an int (use BigInt) or a float (use Number) instead of using one numeric type throughout.",
+    "JavaScript numbers are IEEE-754 doubles, so any Python int beyond 2^53 silently rounds when parsed or computed; translate such integer code with BigInt (and only convert back to Number when values are provably under Number.MAX_SAFE_INTEGER).",
+    "Even a pass-through of a large integer literal or argument loses precision in JS, so guard integer inputs at the boundary \u2014 accept them as strings/BigInt and return BigInt or string rather than Number when exact values above 2^53 must survive.",
+    "Comparisons, equality checks and min/max over large integers can give wrong results in JS because distinct Python ints collapse to the same double; do such comparisons in BigInt to preserve Python's exact-integer semantics.",
+    "JavaScript Numbers are IEEE-754 doubles, so integer literals or arithmetic beyond 2**53 silently round (9007199254740993 becomes 9007199254740992); when a Python function may see integers past that magnitude, carry them as BigInt end-to-end rather than Number.",
+    "Python's int arithmetic is exact and unbounded, so differences, sums, or counts of huge integers that are correct in Python can collapse to 0 or off-by-one in JS floating point; do the comparison/subtraction in BigInt and only convert back to Number when the result is known to be small.",
+    "Emitting results as JS Numbers can also change their type signature (1 vs 2.0-style float output); with BigInt intermediates, convert deliberately at the boundary so integer-valued outputs stay integers.",
+    "JavaScript numbers are IEEE-754 doubles, so any integer arithmetic whose operands or results can exceed 2^53-1 silently rounds; translate Python int math to BigInt when inputs are unbounded.",
+    "Python ints are arbitrary-precision, so a literal or argument like 9007199254740993 is already unrepresentable as a JS Number on entry \u2014 accept such values as BigInt/string rather than Number to avoid losing the low bit before any computation.",
+    "When converting to BigInt, make the whole expression BigInt-typed (literals as 3n, division via truncating BigInt `/`, no mixing with Number) and convert back only at the boundary where the value is known to be small.",
+    "JavaScript Numbers lose precision above 2^53-1, so integers that Python keeps exact (e.g. 9007199254740993) collapse onto neighbours and silently merge as duplicates in Sets/Maps; use BigInt (or string keys) for any integer input that may exceed Number.MAX_SAFE_INTEGER.",
+    "Python treats True/False as equal to 1/0 with equal hashes, so a set/dict keeps whichever equal value arrived first and preserves its bool type; in JS booleans and numbers are distinct keys, so normalize deliberately and keep the first-inserted representative to match Python's output shape.",
+    "When a translated set/dedup operation can merge or drop elements differently, the result's length itself diverges \u2014 verify collection sizes, not just element values, and preserve Python's insertion-order-first-wins semantics."
   ],
   "tasks": [
     {
@@ -118,8 +117,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.10525884800063068,
-        "js_wall_s": 0.16489613800058578,
+        "py_wall_s": 0.13948001699964152,
+        "js_wall_s": 0.1476618389997384,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -149,8 +148,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.11435511399940879,
-        "js_wall_s": 0.1601736049997271,
+        "py_wall_s": 0.09949880300018776,
+        "js_wall_s": 0.147902852000243,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -226,8 +225,8 @@
             ]
           }
         ],
-        "py_wall_s": 0.1365008080001644,
-        "js_wall_s": 0.16542291999940062,
+        "py_wall_s": 0.1508019449997846,
+        "js_wall_s": 0.1466855530002249,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -259,8 +258,8 @@
             ]
           }
         ],
-        "py_wall_s": 0.11590321699986816,
-        "js_wall_s": 0.14972554999985732,
+        "py_wall_s": 0.12872846799973559,
+        "js_wall_s": 0.13582075800013627,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -287,8 +286,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.10343537800054037,
-        "js_wall_s": 0.14071485600015876,
+        "py_wall_s": 0.09146723000003476,
+        "js_wall_s": 0.12927598599981138,
         "infra_error": "javascript module failed to load: Cannot find package 'core-js' imported from /Users/pacyuzu/Documents/Frontier Engineering Challenge 2026/rosetta-proof/results/translations/baseline/slugify.mjs",
         "seed": 1234,
         "mode": "pragmatic",
@@ -304,8 +303,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.08643868499984819,
-        "js_wall_s": 0.1306875990003391,
+        "py_wall_s": 0.08820517999993172,
+        "js_wall_s": 0.15202565900017362,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -335,8 +334,8 @@
           "error_family": 1
         },
         "first_failures": [],
-        "py_wall_s": 0.09270134300004429,
-        "js_wall_s": 0.1388171050002711,
+        "py_wall_s": 0.0845215479998842,
+        "js_wall_s": 0.1388620920001813,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -355,8 +354,8 @@
           "error_family": 1
         },
         "first_failures": [],
-        "py_wall_s": 0.0955343499999799,
-        "js_wall_s": 0.2993630880000637,
+        "py_wall_s": 0.1131436069999836,
+        "js_wall_s": 0.1479814129997976,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -431,8 +430,8 @@
             ]
           }
         ],
-        "py_wall_s": 0.17305346800003463,
-        "js_wall_s": 0.19411970700002712,
+        "py_wall_s": 0.11165892000008171,
+        "js_wall_s": 0.15390160000015385,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -452,8 +451,8 @@
           "dict_key_order": 81
         },
         "first_failures": [],
-        "py_wall_s": 0.13522749200001272,
-        "js_wall_s": 0.1407568300001003,
+        "py_wall_s": 0.1569373449997329,
+        "js_wall_s": 0.15199396900015927,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -480,8 +479,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.08761898299962922,
-        "js_wall_s": 0.123367584999869,
+        "py_wall_s": 0.08994554699984292,
+        "js_wall_s": 0.14962791500011008,
         "infra_error": "javascript module failed to load: export 'truncate_words' is not a function",
         "seed": 1234,
         "mode": "pragmatic",
@@ -497,8 +496,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.09296100799929263,
-        "js_wall_s": 0.14025977399978728,
+        "py_wall_s": 0.0947290129997782,
+        "js_wall_s": 0.13302191699995092,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -539,8 +538,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.17456184799993935,
-        "js_wall_s": 0.16742823500044324,
+        "py_wall_s": 0.16038118799997392,
+        "js_wall_s": 0.22270933799973136,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -559,8 +558,8 @@
           "error_family": 90
         },
         "first_failures": [],
-        "py_wall_s": 0.143928197000605,
-        "js_wall_s": 0.15642390500033798,
+        "py_wall_s": 0.19028878600011012,
+        "js_wall_s": 0.1451503190000949,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -619,8 +618,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.09723815600045782,
-        "js_wall_s": 0.13438761799989152,
+        "py_wall_s": 0.09249807700007295,
+        "js_wall_s": 0.15074146699998892,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -649,8 +648,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.09559451899986016,
-        "js_wall_s": 0.1397850949997519,
+        "py_wall_s": 0.09096249000003809,
+        "js_wall_s": 0.12179704199979824,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -699,8 +698,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.12259364400051709,
-        "js_wall_s": 0.26626011899952573,
+        "py_wall_s": 0.1113004759999967,
+        "js_wall_s": 0.14343856100003904,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -738,8 +737,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.14401868200002355,
-        "js_wall_s": 0.16407257499940897,
+        "py_wall_s": 0.09973036700012017,
+        "js_wall_s": 0.1444943860001331,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -768,8 +767,8 @@
           "int_vs_float": 453
         },
         "first_failures": [],
-        "py_wall_s": 0.142546427000525,
-        "js_wall_s": 0.16500898499998584,
+        "py_wall_s": 0.11422243500010154,
+        "js_wall_s": 0.16639004100034072,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -787,8 +786,8 @@
           "int_vs_float": 453
         },
         "first_failures": [],
-        "py_wall_s": 0.13661645899992436,
-        "js_wall_s": 0.19313118500031123,
+        "py_wall_s": 0.11484610900015468,
+        "js_wall_s": 0.13748409100026038,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -817,8 +816,8 @@
           "error_family": 2
         },
         "first_failures": [],
-        "py_wall_s": 0.12164880399996036,
-        "js_wall_s": 0.15486071000032098,
+        "py_wall_s": 0.09517054900015864,
+        "js_wall_s": 0.14314340000009906,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -836,8 +835,8 @@
           "error_family": 2
         },
         "first_failures": [],
-        "py_wall_s": 0.10012000599999737,
-        "js_wall_s": 0.14162947900058498,
+        "py_wall_s": 0.08503805700001976,
+        "js_wall_s": 0.12785596899993834,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -875,8 +874,8 @@
             "notes": []
           }
         ],
-        "py_wall_s": 0.12300202100050228,
-        "js_wall_s": 0.1848071220001657,
+        "py_wall_s": 0.08387607700024091,
+        "js_wall_s": 0.15144211300003008,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",
@@ -892,8 +891,8 @@
         "classes": {},
         "soft_notes": {},
         "first_failures": [],
-        "py_wall_s": 0.12169076499958464,
-        "js_wall_s": 0.20588931000020239,
+        "py_wall_s": 0.07335197600013998,
+        "js_wall_s": 0.1129698049999206,
         "infra_error": null,
         "seed": 1234,
         "mode": "pragmatic",

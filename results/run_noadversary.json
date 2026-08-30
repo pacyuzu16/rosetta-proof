@@ -1,0 +1,1232 @@
+{
+  "config": {
+    "model": "claude-opus-5",
+    "mode": "auto",
+    "effort": "medium",
+    "memory": true,
+    "adversary": false,
+    "max_rounds": 4,
+    "dev_seed": 7,
+    "eval_seed": 1234
+  },
+  "totals": {
+    "baseline_equivalence": 0.6730769230769231,
+    "advanced_equivalence": 0.9442307692307692,
+    "baseline_silent": 0.14743589743589744,
+    "advanced_silent": 0.05576923076923077,
+    "baseline_clean_tasks": 3,
+    "advanced_clean_tasks": 8,
+    "baseline_unrunnable": 2,
+    "advanced_unrunnable": 0,
+    "baseline_boundary": 107,
+    "advanced_boundary": 86,
+    "cases": 1560,
+    "api": {
+      "calls": 39,
+      "cache_hits": 27,
+      "input_tokens": 16938,
+      "output_tokens": 31531,
+      "cost_usd": 0.872965,
+      "latency_s": 950.6714309029999
+    }
+  },
+  "learned_pitfalls": [
+    "JavaScript numbers are IEEE-754 doubles: integer arithmetic is only exact up to 2^53-1, so any Python int math whose products or sums can exceed that must be translated with BigInt (or a decimal library), not Number.",
+    "Multiplication and accumulation amplify magnitude fast \u2014 even inputs well below 2^53 can produce out-of-range totals, so choose BigInt based on the worst-case result size, not the size of the inputs.",
+    "Once values exceed 2^53, JS also formats them in exponential notation (2.7e+16) instead of full digits; emit exact integers via BigInt#toString() to match Python's textual output.",
+    "JavaScript numbers are IEEE-754 doubles, so any integer with magnitude above 2^53 silently rounds when parsed or computed (e.g. -9007199254740993 becomes -9007199254740992); Python ints are unbounded, so translate integer-valued parameters and returns as BigInt when values may exceed Number.MAX_SAFE_INTEGER.",
+    "When a Python function merely passes an integer through or clamps/compares it (bounds, endpoints, defaults), the JS version must preserve the exact value: avoid round-tripping it through Number, parseInt, or arithmetic that would truncate it to a double.",
+    "Test translations at the 2^53 boundary (\u00b19007199254740991/\u00b19007199254740993) explicitly, since precision loss there is silent and produces off-by-one results rather than errors.",
+    "Python raises exceptions (e.g. ValueError) where JS silently returns a value \u2014 port every raise/validation branch explicitly as a `throw` in JS instead of letting the code fall through.",
+    "NaN propagates silently through JS comparisons and arithmetic (every comparison with NaN is false), so a Python guard that rejects NaN inputs must be re-implemented with an explicit `Number.isNaN(x)` check that throws.",
+    "When translating, check whether the Python side reaches an error via a library call's internal validation (not just an explicit `raise`), and reproduce that error condition manually in JS since JS built-ins usually don't validate.",
+    "Python ints are arbitrary-precision while JS numbers are IEEE-754 doubles that lose exactness above 2^53, so any arithmetic on inputs or intermediates that can exceed Number.MAX_SAFE_INTEGER must be done with BigInt.",
+    "When converting to BigInt, take the value from the original literal/source rather than an already-rounded JS number, since parsing a large integer as a Number silently corrupts it before the conversion.",
+    "If a function must still return a plain Number, do the whole computation in BigInt and convert only at the end (and document that the result is exact only up to 2^53), rather than mixing Number and BigInt mid-computation.",
+    "JavaScript Numbers are IEEE-754 doubles, so any integer beyond \u00b12^53\u22121 loses precision on parse and arithmetic: translate Python int inputs/outputs that may exceed that range as BigInt (or strings) rather than Number.",
+    "Set/Map membership and deduplication in JavaScript key on the rounded double value, so two distinct large integers can collapse into one key and shrink result lengths; key such collections by BigInt or string form to preserve Python's exact-integer semantics.",
+    "When emitting large integers, avoid Number's default stringification (which switches to exponential notation around 1e21 and prints rounded mantissas); serialize via BigInt.toString() to match Python's exact decimal output."
+  ],
+  "tasks": [
+    {
+      "task": "invoice_total",
+      "difficulty": "medium",
+      "domain": "billing",
+      "why_hard": "round() is half-to-even in Python and half-up in JS; cent subtotals climb past 2**53 on realistic B2B invoices.",
+      "baseline": {
+        "fn": "invoice_total",
+        "total": 120,
+        "equal": 86,
+        "divergent": 34,
+        "silent": 34,
+        "boundary": 11,
+        "classes": {
+          "boundary_precision": 11,
+          "sign_of_zero": 9,
+          "int_precision": 4,
+          "error_vs_value": 10
+        },
+        "soft_notes": {
+          "int_vs_float": 176,
+          "error_family": 33
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "[9007199254740999], [3], 0.0",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .subtotal_cents: python=27021597764222997 js=2.7021597764223e+16",
+            "notes": []
+          },
+          {
+            "index": 23,
+            "args_repr": "[3, 1, 2], [3, 1, 2], -0.0",
+            "equal": false,
+            "klass": "sign_of_zero",
+            "detail": "[sign_of_zero] at .tax_cents: python=0 js=-0.0",
+            "notes": [
+              "int_vs_float@.subtotal_cents"
+            ]
+          },
+          {
+            "index": 31,
+            "args_repr": "[3, 1, 2], [3, 1, 2], 9007199254740992.0",
+            "equal": false,
+            "klass": "int_precision",
+            "detail": "[int_precision] at .total_cents: python=126100789566373902 js=1.261007895663739e+17",
+            "notes": [
+              "int_vs_float@.subtotal_cents",
+              "int_vs_float@.tax_cents"
+            ]
+          },
+          {
+            "index": 35,
+            "args_repr": "[3, 1, 2], [3, 1, 2], 1e+308",
+            "equal": false,
+            "klass": "error_vs_value",
+            "detail": "[error_vs_value] at <return>: python=raised OverflowError js=dict(len=3)",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.0886000090001744,
+        "js_wall_s": 0.12547441700007766,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.7166666666666667
+      },
+      "advanced": {
+        "fn": "invoice_total",
+        "total": 120,
+        "equal": 110,
+        "divergent": 10,
+        "silent": 10,
+        "boundary": 10,
+        "classes": {
+          "boundary_precision": 10
+        },
+        "soft_notes": {
+          "int_vs_float": 190,
+          "error_family": 43
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "[9007199254740999], [3], 0.0",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .subtotal_cents: python=27021597764222997 js=27021597764223000",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.0806293129999176,
+        "js_wall_s": 0.11590230899992093,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9166666666666666
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 11,
+          "equivalence_rate": 0.9083333333333333,
+          "classes": {
+            "boundary_precision": 7,
+            "int_precision": 4
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "repair-1",
+          "total": 120,
+          "divergent": 6,
+          "equivalence_rate": 0.95,
+          "classes": {
+            "boundary_precision": 6
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 2,
+          "action": "repair-2",
+          "total": 120,
+          "divergent": 6,
+          "equivalence_rate": 0.95,
+          "classes": {
+            "boundary_precision": 6
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 3,
+          "action": "repair-3",
+          "total": 120,
+          "divergent": 6,
+          "equivalence_rate": 0.95,
+          "classes": {
+            "boundary_precision": 6
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 4,
+          "action": "stop",
+          "total": 120,
+          "divergent": 6,
+          "equivalence_rate": 0.95,
+          "classes": {
+            "boundary_precision": 6
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [
+        "JavaScript numbers are IEEE-754 doubles: integer arithmetic is only exact up to 2^53-1, so any Python int math whose products or sums can exceed that must be translated with BigInt (or a decimal library), not Number.",
+        "Multiplication and accumulation amplify magnitude fast \u2014 even inputs well below 2^53 can produce out-of-range totals, so choose BigInt based on the worst-case result size, not the size of the inputs.",
+        "Once values exceed 2^53, JS also formats them in exponential notation (2.7e+16) instead of full digits; emit exact integers via BigInt#toString() to match Python's textual output."
+      ],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 1.1,
+      "advanced_cost_usd": 0.0
+    },
+    {
+      "task": "paginate",
+      "difficulty": "easy",
+      "domain": "web api",
+      "why_hard": "ceiling division via // floors toward negative infinity; JS / plus Math.floor agrees only for positives.",
+      "baseline": {
+        "fn": "paginate",
+        "total": 120,
+        "equal": 93,
+        "divergent": 27,
+        "silent": 27,
+        "boundary": 19,
+        "classes": {
+          "float_epsilon": 3,
+          "boundary_precision": 19,
+          "int_precision": 4,
+          "numeric_value": 1
+        },
+        "soft_notes": {
+          "int_vs_float": 176,
+          "error_family": 42
+        },
+        "first_failures": [
+          {
+            "index": 22,
+            "args_repr": "9007199254740991, 3, 3",
+            "equal": false,
+            "klass": "float_epsilon",
+            "detail": "[float_epsilon] at .total_pages: python=3002399751580331 js=3002399751580330.0",
+            "notes": [
+              "int_vs_float@.start",
+              "int_vs_float@.end"
+            ]
+          },
+          {
+            "index": 25,
+            "args_repr": "-9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .end: python=-9007199254740993 js=-9007199254740992.0",
+            "notes": [
+              "int_vs_float@.start"
+            ]
+          },
+          {
+            "index": 48,
+            "args_repr": "3, 9007199254740991, 3",
+            "equal": false,
+            "klass": "int_precision",
+            "detail": "[int_precision] at .start: python=27021597764222970 js=2.702159776422297e+16",
+            "notes": []
+          },
+          {
+            "index": 90,
+            "args_repr": "9007199254740992, 2147483647, 9007199254740992",
+            "equal": false,
+            "klass": "numeric_value",
+            "detail": "[numeric_value] at .total_pages: python=1 js=2.0",
+            "notes": [
+              "int_vs_float@.start",
+              "int_vs_float@.end"
+            ]
+          }
+        ],
+        "py_wall_s": 0.08009448400002839,
+        "js_wall_s": 0.11628788999996686,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.775
+      },
+      "advanced": {
+        "fn": "paginate",
+        "total": 120,
+        "equal": 112,
+        "divergent": 8,
+        "silent": 8,
+        "boundary": 8,
+        "classes": {
+          "boundary_precision": 8
+        },
+        "soft_notes": {
+          "int_vs_float": 187,
+          "error_family": 42
+        },
+        "first_failures": [
+          {
+            "index": 25,
+            "args_repr": "-9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .end: python=-9007199254740993 js=-9007199254740992",
+            "notes": [
+              "int_vs_float@.start"
+            ]
+          }
+        ],
+        "py_wall_s": 0.07927890199994181,
+        "js_wall_s": 0.12117413700002544,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9333333333333333
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 7,
+          "equivalence_rate": 0.9416666666666667,
+          "classes": {
+            "boundary_precision": 7
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "repair-1",
+          "total": 120,
+          "divergent": 7,
+          "equivalence_rate": 0.9416666666666667,
+          "classes": {
+            "boundary_precision": 7
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 2,
+          "action": "repair-2",
+          "total": 120,
+          "divergent": 7,
+          "equivalence_rate": 0.9416666666666667,
+          "classes": {
+            "boundary_precision": 7
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 3,
+          "action": "stop",
+          "total": 120,
+          "divergent": 7,
+          "equivalence_rate": 0.9416666666666667,
+          "classes": {
+            "boundary_precision": 7
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [
+        "JavaScript numbers are IEEE-754 doubles, so any integer with magnitude above 2^53 silently rounds when parsed or computed (e.g. -9007199254740993 becomes -9007199254740992); Python ints are unbounded, so translate integer-valued parameters and returns as BigInt when values may exceed Number.MAX_SAFE_INTEGER.",
+        "When a Python function merely passes an integer through or clamps/compares it (bounds, endpoints, defaults), the JS version must preserve the exact value: avoid round-tripping it through Number, parseInt, or arithmetic that would truncate it to a double.",
+        "Test translations at the 2^53 boundary (\u00b19007199254740991/\u00b19007199254740993) explicitly, since precision loss there is silent and produces off-by-one results rather than errors."
+      ],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 46.5,
+      "advanced_cost_usd": 0.09272
+    },
+    {
+      "task": "slugify",
+      "difficulty": "hard",
+      "domain": "cms",
+      "why_hard": "str.isalnum() accepts every Unicode letter and digit, so a /[a-z0-9]/ translation silently deletes non-Latin titles. Turkish dotted I lowercases differently.",
+      "baseline": {
+        "fn": "slugify",
+        "total": 140,
+        "equal": 0,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.07841163000011875,
+        "js_wall_s": 0.12041226099995583,
+        "infra_error": "javascript module failed to load: Cannot find package 'core-js' imported from /Users/pacyuzu/Documents/Frontier Engineering Challenge 2026/rosetta-proof/.rp_work/noadversary/baseline/slugify.mjs",
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.0
+      },
+      "advanced": {
+        "fn": "slugify",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.07832008500008669,
+        "js_wall_s": 0.1305596180000066,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 42.9,
+      "advanced_cost_usd": 0.08773
+    },
+    {
+      "task": "median",
+      "difficulty": "medium",
+      "domain": "analytics",
+      "why_hard": "Array.prototype.sort() is lexicographic by default: [10, 9, 1] sorts to [1, 10, 9].",
+      "baseline": {
+        "fn": "median",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 1,
+          "error_family": 1
+        },
+        "first_failures": [],
+        "py_wall_s": 0.07894593300011365,
+        "js_wall_s": 0.12713211000004776,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "median",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 1,
+          "error_family": 1
+        },
+        "first_failures": [],
+        "py_wall_s": 0.07828878200007239,
+        "js_wall_s": 0.12099033899994538,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 0.4,
+      "advanced_cost_usd": 0.0
+    },
+    {
+      "task": "group_lengths",
+      "difficulty": "medium",
+      "domain": "text processing",
+      "why_hard": "integer dict keys become strings on a JS object, and len() counts codepoints where .length counts UTF-16 units.",
+      "baseline": {
+        "fn": "group_lengths",
+        "total": 120,
+        "equal": 40,
+        "divergent": 80,
+        "silent": 80,
+        "boundary": 0,
+        "classes": {
+          "missing_key": 72,
+          "error_vs_value": 1,
+          "extra_key": 6,
+          "length": 1
+        },
+        "soft_notes": {
+          "dict_key_coercion": 118,
+          "dict_key_order": 17
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "['\ud834\udd1e', 'ab']",
+            "equal": false,
+            "klass": "missing_key",
+            "detail": "[missing_key] at <return>: python=['s:1'] js=absent",
+            "notes": [
+              "dict_key_coercion@<return>"
+            ]
+          },
+          {
+            "index": 5,
+            "args_repr": "[3, 1, 2]",
+            "equal": false,
+            "klass": "error_vs_value",
+            "detail": "[error_vs_value] at <return>: python=raised TypeError js=dict(len=1)",
+            "notes": []
+          },
+          {
+            "index": 23,
+            "args_repr": "[' ZXc9 1\\n\u00e91', 'a\\n\\n\ud834\udd1e1\u00e9\\nbaZ']",
+            "equal": false,
+            "klass": "extra_key",
+            "detail": "[extra_key] at <return>: python=absent js=['s:11']",
+            "notes": [
+              "dict_key_coercion@<return>"
+            ]
+          },
+          {
+            "index": 36,
+            "args_repr": "[' 1\u00e9', '1Z19b9\\n1bb', 'c Z', '0Y', 'XYac\u00e9Z baa\\n', 'Y0ZZY 0\ud834\udd1e \u00e9']",
+            "equal": false,
+            "klass": "length",
+            "detail": "[length] at .10: python=len=2 js=len=1",
+            "notes": [
+              "dict_key_coercion@<return>",
+              "dict_key_order@<return>"
+            ]
+          }
+        ],
+        "py_wall_s": 0.08417100399992705,
+        "js_wall_s": 0.11894426699996075,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.3333333333333333
+      },
+      "advanced": {
+        "fn": "group_lengths",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "dict_key_coercion": 118,
+          "error_family": 1
+        },
+        "first_failures": [],
+        "py_wall_s": 0.08341735800013339,
+        "js_wall_s": 0.11876489299993409,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 0.4,
+      "advanced_cost_usd": 0.0
+    },
+    {
+      "task": "truncate_words",
+      "difficulty": "hard",
+      "domain": "ui",
+      "why_hard": "slicing by UTF-16 unit can cut an astral character in half and emit a lone surrogate; rstrip() trims more than \\s does.",
+      "baseline": {
+        "fn": "truncate_words",
+        "total": 140,
+        "equal": 0,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.10522249400014516,
+        "js_wall_s": 0.12128345099995386,
+        "infra_error": "javascript module failed to load: export 'truncate_words' is not a function",
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.0
+      },
+      "advanced": {
+        "fn": "truncate_words",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.11692910600004325,
+        "js_wall_s": 0.17077233500003786,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.3,
+      "advanced_wall_s": 13.2,
+      "advanced_cost_usd": 0.02893
+    },
+    {
+      "task": "histogram",
+      "difficulty": "hard",
+      "domain": "analytics",
+      "why_hard": "int() truncates toward zero while Math.floor goes toward negative infinity, so negative values land one bucket off.",
+      "baseline": {
+        "fn": "histogram",
+        "total": 140,
+        "equal": 139,
+        "divergent": 1,
+        "silent": 1,
+        "boundary": 0,
+        "classes": {
+          "error_vs_value": 1
+        },
+        "soft_notes": {
+          "int_vs_float": 9096,
+          "error_family": 89
+        },
+        "first_failures": [
+          {
+            "index": 5,
+            "args_repr": "[nan, 1.0], 2",
+            "equal": false,
+            "klass": "error_vs_value",
+            "detail": "[error_vs_value] at <return>: python=raised ValueError js=list(len=2)",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.15012587900014296,
+        "js_wall_s": 0.16264211699990483,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9928571428571429
+      },
+      "advanced": {
+        "fn": "histogram",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 9096,
+          "error_family": 90
+        },
+        "first_failures": [],
+        "py_wall_s": 0.12814667799989365,
+        "js_wall_s": 0.1666880359998686,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 1,
+          "equivalence_rate": 0.9928571428571429,
+          "classes": {
+            "error_vs_value": 1
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "repair-1",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [
+        "Python raises exceptions (e.g. ValueError) where JS silently returns a value \u2014 port every raise/validation branch explicitly as a `throw` in JS instead of letting the code fall through.",
+        "NaN propagates silently through JS comparisons and arithmetic (every comparison with NaN is false), so a Python guard that rejects NaN inputs must be re-implemented with an explicit `Number.isNaN(x)` check that throws.",
+        "When translating, check whether the Python side reaches an error via a library call's internal validation (not just an explicit `raise`), and reproduce that error condition manually in JS since JS built-ins usually don't validate."
+      ],
+      "baseline_wall_s": 0.5,
+      "advanced_wall_s": 49.9,
+      "advanced_cost_usd": 0.11164
+    },
+    {
+      "task": "compound_interest",
+      "difficulty": "medium",
+      "domain": "finance",
+      "why_hard": "integer cents compounded for years exceed 2**53; every later period then compounds a rounding error.",
+      "baseline": {
+        "fn": "compound_interest",
+        "total": 120,
+        "equal": 96,
+        "divergent": 24,
+        "silent": 24,
+        "boundary": 16,
+        "classes": {
+          "int_precision": 7,
+          "boundary_precision": 16,
+          "numeric_value": 1
+        },
+        "soft_notes": {
+          "int_vs_float": 44,
+          "error_family": 52
+        },
+        "first_failures": [
+          {
+            "index": 3,
+            "args_repr": "1000000000000, 750, 200",
+            "equal": false,
+            "klass": "int_precision",
+            "detail": "[int_precision] at <return>: python=1912902568604111906 js=1.9129025686041134e+18",
+            "notes": []
+          },
+          {
+            "index": 25,
+            "args_repr": "9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at <return>: python=9015308166257252 js=9015308166257250.0",
+            "notes": []
+          },
+          {
+            "index": 119,
+            "args_repr": "128, 1000000000000000000, 127",
+            "equal": false,
+            "klass": "numeric_value",
+            "detail": "[numeric_value] at <return>: python=128000000000162560000000102412800000042672000000013228320000... js=inf+",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.08131338599991977,
+        "js_wall_s": 0.13077276900003199,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.8
+      },
+      "advanced": {
+        "fn": "compound_interest",
+        "total": 120,
+        "equal": 113,
+        "divergent": 7,
+        "silent": 7,
+        "boundary": 7,
+        "classes": {
+          "boundary_precision": 7
+        },
+        "soft_notes": {
+          "error_family": 52
+        },
+        "first_failures": [
+          {
+            "index": 25,
+            "args_repr": "9007199254740993, 3, 3",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at <return>: python=9015308166257252 js=9015308166257251",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.08761189400001967,
+        "js_wall_s": 0.13868153199996414,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9416666666666667
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 5,
+          "equivalence_rate": 0.9583333333333334,
+          "classes": {
+            "boundary_precision": 5
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "repair-1",
+          "total": 120,
+          "divergent": 5,
+          "equivalence_rate": 0.9583333333333334,
+          "classes": {
+            "boundary_precision": 5
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 2,
+          "action": "repair-2",
+          "total": 120,
+          "divergent": 5,
+          "equivalence_rate": 0.9583333333333334,
+          "classes": {
+            "boundary_precision": 5
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 3,
+          "action": "stop",
+          "total": 120,
+          "divergent": 5,
+          "equivalence_rate": 0.9583333333333334,
+          "classes": {
+            "boundary_precision": 5
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [
+        "Python ints are arbitrary-precision while JS numbers are IEEE-754 doubles that lose exactness above 2^53, so any arithmetic on inputs or intermediates that can exceed Number.MAX_SAFE_INTEGER must be done with BigInt.",
+        "When converting to BigInt, take the value from the original literal/source rather than an already-rounded JS number, since parsing a large integer as a Number silently corrupts it before the conversion.",
+        "If a function must still return a plain Number, do the whole computation in BigInt and convert only at the end (and document that the result is exact only up to 2^53), rather than mixing Number and BigInt mid-computation."
+      ],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 103.0,
+      "advanced_cost_usd": 0.21314
+    },
+    {
+      "task": "diff_lists",
+      "difficulty": "hard",
+      "domain": "sync",
+      "why_hard": "sorted() orders numerically, JS sort() lexicographically; Python sets keep several NaNs, a JS Set collapses them.",
+      "baseline": {
+        "fn": "diff_lists",
+        "total": 120,
+        "equal": 58,
+        "divergent": 62,
+        "silent": 62,
+        "boundary": 61,
+        "classes": {
+          "length": 1,
+          "boundary_precision": 61
+        },
+        "soft_notes": {
+          "int_vs_float": 272
+        },
+        "first_failures": [
+          {
+            "index": 4,
+            "args_repr": "[9007199254740992, 9007199254740993], [9007199254740992]",
+            "equal": false,
+            "klass": "length",
+            "detail": "[length] at .only_a: python=len=1 js=len=0",
+            "notes": []
+          },
+          {
+            "index": 54,
+            "args_repr": "[-296891762774552793, -107], [584852643742360721, 312, -428104726561612910, 33891123815057...",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .only_a[0]: python=-296891762774552793 js=-2.9689176277455277e+17",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.09163980099992841,
+        "js_wall_s": 0.13912047400003758,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.48333333333333334
+      },
+      "advanced": {
+        "fn": "diff_lists",
+        "total": 120,
+        "equal": 58,
+        "divergent": 62,
+        "silent": 62,
+        "boundary": 61,
+        "classes": {
+          "length": 1,
+          "boundary_precision": 61
+        },
+        "soft_notes": {
+          "int_vs_float": 272
+        },
+        "first_failures": [
+          {
+            "index": 4,
+            "args_repr": "[9007199254740992, 9007199254740993], [9007199254740992]",
+            "equal": false,
+            "klass": "length",
+            "detail": "[length] at .only_a: python=len=1 js=len=0",
+            "notes": []
+          },
+          {
+            "index": 54,
+            "args_repr": "[-296891762774552793, -107], [584852643742360721, 312, -428104726561612910, 33891123815057...",
+            "equal": false,
+            "klass": "boundary_precision",
+            "detail": "[int_precision] at .only_a[0]: python=-296891762774552793 js=-2.9689176277455277e+17",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.08787616900008288,
+        "js_wall_s": 0.13214763199994195,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.48333333333333334
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 64,
+          "equivalence_rate": 0.4666666666666667,
+          "classes": {
+            "length": 1,
+            "boundary_precision": 63
+          },
+          "accepted": true,
+          "note": ""
+        },
+        {
+          "n": 1,
+          "action": "repair-1",
+          "total": 120,
+          "divergent": 64,
+          "equivalence_rate": 0.4666666666666667,
+          "classes": {
+            "length": 1,
+            "boundary_precision": 63
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 2,
+          "action": "repair-2",
+          "total": 120,
+          "divergent": 64,
+          "equivalence_rate": 0.4666666666666667,
+          "classes": {
+            "length": 1,
+            "boundary_precision": 63
+          },
+          "accepted": false,
+          "note": "rejected: no measured gain"
+        },
+        {
+          "n": 3,
+          "action": "stop",
+          "total": 120,
+          "divergent": 64,
+          "equivalence_rate": 0.4666666666666667,
+          "classes": {
+            "length": 1,
+            "boundary_precision": 63
+          },
+          "accepted": false,
+          "note": "halted: two rounds with no measured gain"
+        }
+      ],
+      "lessons_learned": [
+        "JavaScript Numbers are IEEE-754 doubles, so any integer beyond \u00b12^53\u22121 loses precision on parse and arithmetic: translate Python int inputs/outputs that may exceed that range as BigInt (or strings) rather than Number.",
+        "Set/Map membership and deduplication in JavaScript key on the rounded double value, so two distinct large integers can collapse into one key and shrink result lengths; key such collections by BigInt or string form to preserve Python's exact-integer semantics.",
+        "When emitting large integers, avoid Number's default stringification (which switches to exponential notation around 1e21 and prints rounded mantissas); serialize via BigInt.toString() to match Python's exact decimal output."
+      ],
+      "baseline_wall_s": 0.3,
+      "advanced_wall_s": 104.2,
+      "advanced_cost_usd": 0.23035
+    },
+    {
+      "task": "rank_scores",
+      "difficulty": "brutal",
+      "domain": "leaderboard",
+      "why_hard": "THE BRUTAL ONE. Stable sort on a compound key, tie detection by float equality where 0.0 == -0.0, and string ordering that differs between Python codepoint order and JS UTF-16 order.",
+      "baseline": {
+        "fn": "rank_scores",
+        "total": 160,
+        "equal": 160,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 453
+        },
+        "first_failures": [],
+        "py_wall_s": 0.09461948500006656,
+        "js_wall_s": 0.1268981390001045,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "rank_scores",
+        "total": 160,
+        "equal": 160,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "int_vs_float": 453
+        },
+        "first_failures": [],
+        "py_wall_s": 0.10736813300013637,
+        "js_wall_s": 0.15213064299996404,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 160,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.3,
+      "advanced_wall_s": 28.1,
+      "advanced_cost_usd": 0.0612
+    },
+    {
+      "task": "parse_csv_row",
+      "difficulty": "hard",
+      "domain": "data import",
+      "why_hard": "character-by-character indexing walks UTF-16 units in JS, so an astral character inside a quoted field splits in two.",
+      "baseline": {
+        "fn": "parse_csv_row",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "error_family": 2
+        },
+        "first_failures": [],
+        "py_wall_s": 0.09072242800016284,
+        "js_wall_s": 0.14340300999992905,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "advanced": {
+        "fn": "parse_csv_row",
+        "total": 140,
+        "equal": 140,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {
+          "error_family": 2
+        },
+        "first_failures": [],
+        "py_wall_s": 0.08227324099993893,
+        "js_wall_s": 0.12417094900001757,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 140,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 7.5,
+      "advanced_cost_usd": 0.02165
+    },
+    {
+      "task": "normalize_ws",
+      "difficulty": "medium",
+      "domain": "text processing",
+      "why_hard": "str.split() treats U+0085 and U+001C-1F as whitespace; the JS \\s class does not, so those rows silently stop splitting.",
+      "baseline": {
+        "fn": "normalize_ws",
+        "total": 120,
+        "equal": 118,
+        "divergent": 2,
+        "silent": 2,
+        "boundary": 0,
+        "classes": {
+          "string_value": 2
+        },
+        "soft_notes": {},
+        "first_failures": [
+          {
+            "index": 4,
+            "args_repr": "'a\\x85b'",
+            "equal": false,
+            "klass": "string_value",
+            "detail": "[string_value] at <return>: python='a b' js='a\\x85b'",
+            "notes": []
+          }
+        ],
+        "py_wall_s": 0.07976962299994739,
+        "js_wall_s": 0.12887208999995892,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 0.9833333333333333
+      },
+      "advanced": {
+        "fn": "normalize_ws",
+        "total": 120,
+        "equal": 120,
+        "divergent": 0,
+        "silent": 0,
+        "boundary": 0,
+        "classes": {},
+        "soft_notes": {},
+        "first_failures": [],
+        "py_wall_s": 0.07263934000002337,
+        "js_wall_s": 0.12222873300015635,
+        "infra_error": null,
+        "seed": 1234,
+        "mode": "pragmatic",
+        "equivalence_rate": 1.0
+      },
+      "rounds": [
+        {
+          "n": 0,
+          "action": "translate",
+          "total": 120,
+          "divergent": 0,
+          "equivalence_rate": 1.0,
+          "classes": {},
+          "accepted": true,
+          "note": ""
+        }
+      ],
+      "lessons_learned": [],
+      "baseline_wall_s": 0.2,
+      "advanced_wall_s": 9.8,
+      "advanced_cost_usd": 0.0256
+    }
+  ]
+}

@@ -234,39 +234,32 @@ be the first thing cut — it is roughly 13% of calls for no measured gain.
 
 ---
 
-## Stage 12 — Isolating the adversary
+## Stage 12 — REMOVED from the claim: the adversarial input proposer
 
-**Tried.** A `--no-adversary` ablation, to see whether LLM-proposed inputs earn
-their place against generic type-driven fuzzing.
+**Tried.** An agent that reads the function and proposes inputs aimed at its
+specific logic, widening the suite the repair loop works against.
 
-**Evidence.** The ablation ran three tasks and then died: *"Your credit balance
-is too low."* The budget was $5 and the corpus had already consumed it. Rather
-than claim a result we did not measure, the adversary's contribution is
-reported from data the main run already contains — on the *same* candidate
-translation, comparing the generic suite against the same suite widened with
-proposed inputs:
+**Evidence, first attempt.** The `--no-adversary` ablation showed **+9.0pp**
+and one fewer unrunnable module. A large, clean win.
 
-| Task | generic fuzz | + adversary | extra found |
-|---|---|---|---|
-| group_lengths | 118/120 | 130/132 | **+12** |
-| paginate | 7/120 | 10/132 | +3 |
-| compound_interest | 5/120 | 8/132 | +3 |
-| invoice_total | 11/120 | 13/132 | +2 |
-| diff_lists | 64/120 | 66/132 | +2 |
-| median | 0/120 | 1/132 | +1 |
-| histogram | 0/140 | 1/152 | +1 |
-| slugify, truncate_words, parse_csv_row, normalize_ws | — | — | 0 |
+**It was an artifact.** `slugify` in that arm scored 0% with "Unexpected end of
+input". The model had hit its 8,000-token ceiling emitting a large Unicode
+table, and the truncated file was written to disk and scored as a failed
+translation. The pipeline never checked `stop_reason`. See Stage 15.
 
-**132 proposed cases exposed 24 divergences the generic fuzzer missed** — an 18%
-hit rate, and 12 of 12 on `group_lengths`.
+**Evidence, after the fix.** Identical to the full pipeline on all 12 tasks.
+94.4%, 8/12 fully equivalent, 0/12 unrunnable, zero per-task difference.
 
-**Decision.** Kept, with the limitation stated plainly: this measures *coverage
-contribution*, not end-to-end impact. A true ablation would show whether those
-extra divergences changed the final translation, and that number was not bought.
-Generic fuzzing cannot invent a well-formed CSV row or a leaderboard tie; asking
-a model that has read the function can. On the four tasks already at 100% the
-adversary found nothing, which is the correct outcome and worth noting — it did
-not manufacture failures to justify itself.
+**Decision.** The capability stays; the claim is withdrawn. The adversary does
+add real coverage — 132 proposed cases exposed 24 divergences the generic
+fuzzer missed, 12 of 12 on `group_lengths` — but those inputs are excluded from
+the held-out evaluation suite by design, and the repairs they prompted did not
+change the score on cases the agent had not already seen.
+
+The near-miss is the point. A +9.0pp win, in the direction we wanted, from a
+component we were proud of, produced entirely by a bug in our own harness. It
+survived one review and was caught only because the number looked too good for
+a single task.
 
 ---
 
@@ -301,6 +294,68 @@ attributable to one arm alone. All three arms produced identical per-task
 equivalence — which is itself the Stage 11 finding — so no reported number
 depends on which one wrote a given file, and `rescore` lets anyone verify that
 the committed artifacts produce the committed table.
+
+---
+
+## Stage 14 — Ablating the repair loop, and losing the argument
+
+**Tried.** `--max-rounds 0`: the advanced translator and the probe, with no
+repair rounds at all. Nearly free to run, since the translate calls were
+already cached.
+
+**Evidence.**
+
+| Arm | Equivalence | Excl. boundary | Fully equivalent | Would not run |
+|---|---|---|---|---|
+| Simple baseline | 67.3% | 74.2% | 3/12 | 2/12 |
+| Translator context only | **94.1%** | 99.7% | 8/12 | 0/12 |
+| Full pipeline | 94.4% | 99.9% | 8/12 | 0/12 |
+
+**Decision.** Reported, prominently, at the top of the ablation section.
+
+The prompt is responsible for **+26.8pp**; the entire verification apparatus
+for **+0.3pp**, paying on exactly one task (`invoice_total`, 87.5% → 91.7%).
+Telling the translator that its output would be executed and that every
+behavioural difference counted as failure eliminated both unrunnable modules
+and closed most of the gap before a single repair round ran.
+
+This is not the result the project set out to produce. It is the result the
+project produced. Three of four components measurably did nothing, and the
+fourth did almost nothing — which is precisely what the measurement was built
+to be able to tell us. See the hot take.
+
+---
+
+## Stage 15 — Final review: four defects in the measurement
+
+A full read-through of the code, after the results were in.
+
+**`stop_reason` was never checked.** A response cut off at `max_tokens` was
+written to disk and scored as a failed translation. This produced the false
++9.0pp in Stage 12. Fixed: truncation is detected, retried once at double the
+budget, and a cached truncation is re-recorded rather than served back.
+
+**Dict-key coercion was wrong for everything but integers.** `_cmp_dict`
+mirrors how JavaScript stringifies object keys, but `None` became `"ll"` (a bad
+slice of `"null"`), `True` became `"True"` instead of `"true"`, and `1.5`
+became `"3/2"`. Each would invent a `missing_key` divergence on a perfectly
+correct translation. Fixed against a real model of `ToPropertyKey`, with
+`tests/test_dict_keys.py` covering eight coercions plus a genuine collision.
+
+**Ablations were still overwriting shared artifacts.** Stage 13 fixed the
+translations directory but missed `learned_pitfalls.json` and `traces.json`.
+The README quotes 19 learned lessons; the file had drifted to 15. Every run now
+writes to its own paths.
+
+**The repair loop will not attempt an unrunnable module.** When round 0
+produces a module that does not load, `infra_error` is set and the loop exits —
+so the most fixable failure class is the one it refuses to touch. Documented as
+a known limitation rather than fixed: correcting it means re-running the
+headline experiment on a sampled model, and re-rolling a verified result 32
+hours from the deadline is a worse trade than stating the gap plainly.
+
+None of the four changed the headline numbers, which were re-verified after
+each. Three of them would have put a false claim in this document.
 
 ---
 

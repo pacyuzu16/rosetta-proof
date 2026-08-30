@@ -19,6 +19,8 @@ Baseline scored **100.0%**, the agent **100.0%**.
 
 ## Every model call, in order
 
+_The response cache holds calls from every arm that ran, so both the memory-enabled and ablation variants of a translation appear here. The `mem=` suffix on a tag distinguishes them._
+
 ### 1. `baseline` — tag `baseline:median`
 
 *205 in / 276 out · 4.992s · stop `end_turn`*
@@ -364,7 +366,305 @@ export function median(values) {
 
 ```
 
-### 4. `adversary` — tag `adversary:median`
+### 4. `translate` — tag `translate:median:mem=True`
+
+*980 in / 1709 out · 21.299s · stop `end_turn`*
+
+<details><summary>Instructions given to this agent</summary>
+
+```
+You port Python to JavaScript for production systems.
+
+Your output is judged by differential testing: both implementations are run on
+hundreds of generated inputs and every difference in observable behaviour is a
+failure. Matching the source line by line is worth nothing if the behaviour
+diverges on an edge case.
+
+Preserve, exactly:
+  - the return value for every input, including its type and structure
+  - which inputs raise, and roughly why (a thrown Error where Python raises)
+  - numeric results, including sign and precision
+  - the treatment of empty, absent and boundary inputs
+
+The two languages disagree about arithmetic, ordering, text and collections in
+ways that are invisible on typical inputs. Reason about where this specific
+function touches those seams before you write it.
+
+Use ES module syntax. Export each function under its original name. Reply with
+JavaScript code only, in a single fenced block, with no commentary.
+```
+
+</details>
+
+<details><summary>What it was shown</summary>
+
+```
+Translate this Python module to JavaScript.
+
+```python
+def median(values):
+    """Middle value; the mean of the middle two when the count is even."""
+    if not values:
+        raise ValueError("median of empty sequence")
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2 == 1:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2
+
+```
+
+Lessons recorded from earlier translations in this run. They were learned from
+observed failures, so treat them as evidence rather than suggestions:
+
+1. JavaScript numbers are IEEE-754 doubles: integer arithmetic is only exact up to 2^53-1, so any Python int math whose products or sums can exceed that must be translated with BigInt (or a decimal library), not Number.
+2. Multiplication and accumulation amplify magnitude fast — even inputs well below 2^53 can produce out-of-range totals, so choose BigInt based on the worst-case result size, not the size of the inputs.
+3. Once values exceed 2^53, JS also formats them in exponential notation (2.7e+16) instead of full digits; emit exact integers via BigInt#toString() to match Python's textual output.
+4. JavaScript numbers are IEEE-754 doubles, so any integer with magnitude above 2^53 silently rounds when parsed or computed (e.g. -9007199254740993 becomes -9007199254740992); Python ints are unbounded, so translate integer-valued parameters and returns as BigInt when values may exceed Number.MAX_SAFE_INTEGER.
+5. When a Python function merely passes an integer through or clamps/compares it (bounds, endpoints, defaults), the JS version must preserve the exact value: avoid round-tripping it through Number, parseInt, or arithmetic that would truncate it to a double.
+6. Test translations at the 2^53 boundary (±9007199254740991/±9007199254740993) explicitly, since precision loss there is silent and produces off-by-one results rather than errors.
+```
+
+</details>
+
+**It produced:**
+
+```javascript
+```js
+/**
+ * Median of a sequence.
+ * Middle value; the mean of the middle two when the count is even.
+ */
+export function median(values) {
+  if (values === null || values === undefined) {
+    throw new Error("median of empty sequence");
+  }
+
+  let items;
+  if (Array.isArray(values)) {
+    items = values.slice();
+  } else if (typeof values === "string") {
+    items = Array.from(values);
+  } else if (typeof values[Symbol.iterator] === "function") {
+    items = Array.from(values);
+  } else {
+    throw new TypeError("object is not iterable");
+  }
+
+  if (items.length === 0) {
+    throw new Error("median of empty sequence");
+  }
+
+  const kind = (v) => {
+    const t = typeof v;
+    if (t === "number" || t === "bigint") return "num";
+    if (t === "string") return "str";
+    return "other";
+  };
+
+  const cmp = (a, b) => {
+    const ka = kind(a);
+    const kb = kind(b);
+    if (ka !== kb || ka === "other") {
+      throw new TypeError(
+        "'<' not supported between instances of these types"
+      );
+    }
+    // Relational operators between Number and BigInt are mathematically exact.
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+  };
+
+  const ordered = items.slice().sort(cmp);
+  const n = ordered.length;
+  const mid = Math.floor(n / 2);
+
+  if (n % 2 === 1) {
+    return ordered[mid];
+  }
+
+  const a = ordered[mid - 1];
+  const b = ordered[mid];
+
+  if (kind(a) !== "num" || kind(b) !== "num") {
+    throw new TypeError("unsupported operand type(s) for /");
+  }
+
+  if (typeof a === "bigint" && typeof b === "bigint") {
+    // Python: int + int -> int, then int / 2 -> float (correctly rounded).
+    // Rounding the exact sum to a double and then halving is exact.
+    return Number(a + b) / 2;
+  }
+
+  const na = typeof a === "bigint" ? Number(a) : a;
+  const nb = typeof b === "bigint" ? Number(b) : b;
+  return (na + nb) / 2;
+}
+```
+```
+
+### 5. `translate` — tag `translate:median:mem=True`
+
+*1062 in / 2261 out · 28.732s · stop `end_turn`*
+
+<details><summary>Instructions given to this agent</summary>
+
+```
+You port Python to JavaScript for production systems.
+
+Your output is judged by differential testing: both implementations are run on
+hundreds of generated inputs and every difference in observable behaviour is a
+failure. Matching the source line by line is worth nothing if the behaviour
+diverges on an edge case.
+
+Preserve, exactly:
+  - the return value for every input, including its type and structure
+  - which inputs raise, and roughly why (a thrown Error where Python raises)
+  - numeric results, including sign and precision
+  - the treatment of empty, absent and boundary inputs
+
+The two languages disagree about arithmetic, ordering, text and collections in
+ways that are invisible on typical inputs. Reason about where this specific
+function touches those seams before you write it.
+
+Use ES module syntax. Export each function under its original name. Reply with
+JavaScript code only, in a single fenced block, with no commentary.
+```
+
+</details>
+
+<details><summary>What it was shown</summary>
+
+```
+Translate this Python module to JavaScript.
+
+```python
+def median(values):
+    """Middle value; the mean of the middle two when the count is even."""
+    if not values:
+        raise ValueError("median of empty sequence")
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2 == 1:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2
+
+```
+
+Lessons recorded from earlier translations in this run. They were learned from
+observed failures, so treat them as evidence rather than suggestions:
+
+1. Python ints are arbitrary-precision while JS numbers lose exactness above 2**53; use BigInt for any accumulation (sums, products, price*quantity totals) whose magnitude can exceed Number.MAX_SAFE_INTEGER.
+2. Mixing a float parameter into an integer computation in JS silently keeps everything in double precision; convert such inputs to BigInt (e.g. BigInt(Math.trunc(x))) before combining them with exact integer arithmetic.
+3. Large JS numbers stringify in exponential form (1.261e+17) whereas Python prints full digits; produce exact integer results as BigInt (or a digit string) so serialized output matches Python's.
+4. JavaScript Numbers are IEEE-754 doubles, so any integer input beyond ±2^53 silently rounds (e.g. 9007199254740993 → ...992); use BigInt for arithmetic that must reproduce Python's arbitrary-precision ints, and parse such literals as BigInt rather than through Number.
+5. Python's `//` and `math.ceil(a/b)` on ints are exact at any magnitude, while JS `Math.floor(a/b)` / `Math.ceil(a/b)` first computes a lossy float quotient; emulate with BigInt division plus a remainder correction for negative operands (BigInt `/` truncates toward zero, Python `//` floors).
+6. Mixing BigInt and float paths changes output formatting and value class: Python keeps `int/int` as a float (e.g. 3.3333333333333335e+21) but exact ints stay exact, so decide per-operation whether the Python result is an int (use BigInt) or a float (use Number) instead of using one numeric type throughout.
+```
+
+</details>
+
+**It produced:**
+
+```javascript
+```js
+function isNum(x) {
+  return typeof x === "number" || typeof x === "bigint" || typeof x === "boolean";
+}
+
+function toNumeric(x) {
+  if (typeof x === "boolean") return x ? 1 : 0;
+  return x;
+}
+
+function codePointCompare(a, b) {
+  const A = Array.from(a);
+  const B = Array.from(b);
+  const n = Math.min(A.length, B.length);
+  for (let i = 0; i < n; i++) {
+    const ca = A[i].codePointAt(0);
+    const cb = B[i].codePointAt(0);
+    if (ca < cb) return -1;
+    if (ca > cb) return 1;
+  }
+  if (A.length < B.length) return -1;
+  if (A.length > B.length) return 1;
+  return 0;
+}
+
+function compareValues(a, b) {
+  if (isNum(a) && isNum(b)) {
+    const x = toNumeric(a);
+    const y = toNumeric(b);
+    if (typeof x === "number" && Number.isNaN(x)) return 0;
+    if (typeof y === "number" && Number.isNaN(y)) return 0;
+    if (x < y) return -1;
+    if (x > y) return 1;
+    return 0;
+  }
+  if (typeof a === "string" && typeof b === "string") {
+    return codePointCompare(a, b);
+  }
+  const ta = a === null ? "NoneType" : typeof a;
+  const tb = b === null ? "NoneType" : typeof b;
+  const err = new TypeError(
+    "'<' not supported between instances of '" + ta + "' and '" + tb + "'"
+  );
+  throw err;
+}
+
+export function median(values) {
+  let items;
+  if (values === null || values === undefined) {
+    items = [];
+  } else if (Array.isArray(values)) {
+    items = values;
+  } else if (typeof values === "string") {
+    items = Array.from(values);
+  } else if (typeof values[Symbol.iterator] === "function") {
+    items = Array.from(values);
+  } else if (typeof values.length === "number") {
+    items = Array.prototype.slice.call(values);
+  } else {
+    items = [];
+  }
+
+  if (items.length === 0) {
+    throw new Error("median of empty sequence");
+  }
+
+  const ordered = items.slice().sort(compareValues);
+  const mid = Math.floor(ordered.length / 2);
+
+  if (ordered.length % 2 === 1) {
+    return ordered[mid];
+  }
+
+  const a = ordered[mid - 1];
+  const b = ordered[mid];
+
+  if (!isNum(a) || !isNum(b)) {
+    if (typeof a === "string" && typeof b === "string") {
+      throw new TypeError(
+        "unsupported operand type(s) for /: 'str' and 'int'"
+      );
+    }
+    throw new TypeError("unsupported operand type(s) for +");
+  }
+
+  const x = toNumeric(a);
+  const y = toNumeric(b);
+
+  if (typeof x === "bigint" && typeof y === "bigint") {
+    const s = x + y;
+    if (s % 2n === 0n) {
+      const half = s / 2n;
+      const asNum = Number(half);
+      if (Number.isSafeInteger(asNum)) return a
+```
+
+### 6. `adversary` — tag `adversary:median`
 
 *356 in / 217 out · 4.888s · stop `end_turn`*
 
@@ -415,7 +715,7 @@ logic. JSON array only.
 [[[10, 9, 8, 7, 100, 20, 3]], [[2, 10, 1]], [[1, 2, 10, 20]], [[-1, -2, -10, -20]], [[3, 1, 2]], [[9007199254740993, 9007199254740992, 9007199254740994]], [[9007199254740993, 9007199254740995]], [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]], [[0.1, 0.2, 0.3, 0.4]], [[-0.0, 0.0]], [[1, 1, 1, 2, 2, 2]], [[5]]]
 ```
 
-### 5. `repair` — tag `repair:median:r1`
+### 7. `repair` — tag `repair:median:r1`
 
 *2198 in / 8000 out · 73.246s · stop `max_tokens`*
 
@@ -557,7 +857,7 @@ export function median(values) {
 
 ```
 
-### 6. `repair` — tag `repair:median:r1`
+### 8. `repair` — tag `repair:median:r1`
 
 *1365 in / 1945 out · 22.489s · stop `end_turn`*
 
@@ -799,7 +1099,7 @@ export function median(values) {
     ordered = item
 ```
 
-### 7. `repair` — tag `repair:median:r1`
+### 9. `repair` — tag `repair:median:r1`
 
 *1392 in / 1967 out · 19.569s · stop `end_turn`*
 
@@ -1038,7 +1338,7 @@ export function median(values) {
         const b = num
 ```
 
-### 8. `repair` — tag `repair:median:r2`
+### 10. `repair` — tag `repair:median:r2`
 
 *1854 in / 5458 out · 67.765s · stop `end_turn`*
 
@@ -1278,7 +1578,7 @@ export function median(values) {
   } else if
 ```
 
-### 9. `lesson` — tag `lesson:median`
+### 11. `lesson` — tag `lesson:median`
 
 *317 in / 303 out · 6.467s · stop `end_turn`*
 
@@ -1326,7 +1626,58 @@ What should a translator remember next time?
  "Python's exception types don't map automatically: explicitly throw the JS counterpart (TypeError for bad types, RangeError for out-of-range, custom Error for ValueError) so error-class behaviour matches instead of relying on whatever JS happens to throw."]
 ```
 
-### 10. `lesson` — tag `lesson:median`
+### 12. `lesson` — tag `lesson:median`
+
+*347 in / 253 out · 7.76s · stop `end_turn`*
+
+<details><summary>Instructions given to this agent</summary>
+
+```
+You write short, transferable lessons for a code translator.
+
+A lesson is one sentence naming the trap and the fix, general enough to help on
+a different function and specific enough to act on. Write nothing about the
+particular function you just saw -- name the language behaviour.
+
+Good:  "Array.prototype.sort() compares stringified elements by default; pass
+        (a, b) => a - b whenever sorting numbers."
+Bad:   "Be careful with sorting in the median function."
+
+Reply with a JSON array of strings, at most 3. If nothing generalises,
+reply [].
+```
+
+</details>
+
+<details><summary>What it was shown</summary>
+
+```
+These divergences were found and then fixed while translating
+a Python function to JavaScript:
+
+Failing cases (one per divergence class):
+  input: [9007199254740993, 9007199254740992, 9007199254740994]
+    [int_precision] at <return>: python=9007199254740993 js=9007199254740992.0
+
+Divergence classes actually observed: boundary_precision.
+Write lessons only about these. Do not add general advice about behaviour that was not observed here.
+
+What should a translator remember next time?
+```
+
+</details>
+
+**It produced:**
+
+```javascript
+[
+  "JavaScript numbers are IEEE-754 doubles, so any Python int beyond 2^53 silently rounds when parsed or computed; translate such integer code with BigInt (and only convert back to Number when values are provably under Number.MAX_SAFE_INTEGER).",
+  "Even a pass-through of a large integer literal or argument loses precision in JS, so guard integer inputs at the boundary — accept them as strings/BigInt and return BigInt or string rather than Number when exact values above 2^53 must survive.",
+  "Comparisons, equality checks and min/max over large integers can give wrong results in JS because distinct Python ints collapse to the same double; do such comparisons in BigInt to preserve Python's exact-integer semantics."
+]
+```
+
+### 13. `lesson` — tag `lesson:median`
 
 *345 in / 304 out · 6.606s · stop `end_turn`*
 

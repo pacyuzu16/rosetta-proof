@@ -23,7 +23,7 @@ import hashlib
 import json
 import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_MODEL = "claude-opus-5"
@@ -48,6 +48,11 @@ class Response:
     latency_s: float = 0.0
     stop_reason: str = "end_turn"
     model: str = DEFAULT_MODEL
+    retried: bool = False
+
+    @property
+    def truncated(self) -> bool:
+        return self.stop_reason == "max_tokens"
 
     @property
     def cost_usd(self) -> float:
@@ -121,7 +126,8 @@ class ModelClient:
                         output_tokens=r.get("output_tokens", 0), cached=True,
                         latency_s=r.get("latency_s", 0.0),
                         stop_reason=r.get("stop_reason", "end_turn"),
-                        model=d.get("model", self.model))
+                        model=d.get("model", self.model),
+                        retried=r.get("retried", False))
 
     def _store(self, key: str, system: str, messages: list, max_tokens: int,
                tag: str, r: Response) -> None:
@@ -134,7 +140,7 @@ class ModelClient:
             "response": {"text": r.text, "input_tokens": r.input_tokens,
                          "output_tokens": r.output_tokens,
                          "latency_s": round(r.latency_s, 3),
-                         "stop_reason": r.stop_reason},
+                         "stop_reason": r.stop_reason, "retried": r.retried},
         }, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # --- the call --------------------------------------------------------
@@ -145,6 +151,10 @@ class ModelClient:
 
         if self.mode != "live":
             hit = self._load(key)
+            # A cached truncation is a cached mistake. Serving it back would
+            # make the bug permanent; re-record it instead when we are able.
+            if hit is not None and hit.truncated and self.mode == "auto":
+                hit = None
             if hit is not None:
                 return self.ledger.add(hit)
             if self.mode in ("replay", "manual"):
@@ -154,6 +164,17 @@ class ModelClient:
                     f"  Run with --mode live (needs ANTHROPIC_API_KEY) to record it.")
 
         r = self._call_api(system, messages, max_tokens)
+
+        # A response cut off at max_tokens is not an answer -- it is half an
+        # answer that happens to parse as a file. Written to disk it scores as
+        # a failed translation, which is a lie about the model's output. Retry
+        # once with a larger budget; the retry is stored under the original key
+        # so replay reproduces the response that was actually used.
+        if r.stop_reason == "max_tokens":
+            self.ledger.add(r)          # the wasted call still cost money
+            r = self._call_api(system, messages, max_tokens * 2)
+            r.retried = True
+
         self._store(key, system, messages, max_tokens, tag, r)
         return self.ledger.add(r)
 
@@ -203,8 +224,6 @@ class ModelClient:
             fallbacks="default",
         )
         latency = time.perf_counter() - started
-
-        _ = latency
         if msg.stop_reason == "refusal":
             raise RuntimeError(f"model refused: {getattr(msg, 'stop_details', None)}")
 

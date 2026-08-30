@@ -196,30 +196,82 @@ measuring instead of reviewing.
 
 ### Ablations: which components earned their place?
 
-**The learned pitfall library did not.** The `--no-memory` arm is *identical on
-all 12 tasks* — same equivalence, same silent rate, same 8/12 fully equivalent,
-same 0/12 unrunnable. The runs genuinely diverged (round counts differ; the
-cache holds separate `mem=True`/`mem=False` translations for 11 tasks) and
-still converged to the same place.
+Four arms, same corpus, same held-out evaluation suite.
 
-Memory and verification are **substitutes here, not complements**, and
-verification wins because its evidence is *specific*. A generic lesson carried
-from `paginate` is strictly weaker than the concrete failing case from the task
-in front of you. Once the repair loop supplies the second, the first is
-redundant. The capability stays in the code; the claim is withdrawn. Optimising
-for cost, the librarian would be the first thing cut — 13% of calls, no
-measured gain.
+| Arm | Equivalence | Excl. boundary | Silent | Fully equivalent | Would not run |
+|---|---|---|---|---|---|
+| Simple baseline | 67.3% | 74.2% | 14.7% | 3/12 | 2/12 |
+| **Translator context only** | **94.1%** | 99.7% | 5.9% | 8/12 | 0/12 |
+| + repair loop | 94.4% | 99.9% | 5.6% | 8/12 | 0/12 |
+| + adversarial inputs | 94.4% | 99.9% | 5.6% | 8/12 | 0/12 |
+| + learned memory | 94.4% | 99.9% | 5.6% | 8/12 | 0/12 |
 
-**The adversary did.** Its `--no-adversary` ablation was cut short when the $5
-budget ran out, so its contribution is reported from the main run instead: on
-the same candidate translation, **132 proposed cases exposed 24 divergences the
-generic fuzzer missed** (18% hit rate; 12 of 12 on `group_lengths`). That
-measures coverage, not end-to-end impact — the stronger number was not bought,
-and is not claimed. See CHANGELOG Stage 12.
+Read down that table honestly and it says something uncomfortable.
 
-**What actually produced the gain** is the verification loop: execute both
-implementations, classify every difference, show the repairer real failing
-cases, and accept a repair only when measured equivalence improves.
+**The translator prompt did the work.** Telling the model "your output is judged
+by differential testing, every difference in observable behaviour is a failure,
+reason about where this function touches the seams" moved equivalence from
+67.3% to **94.1%** and eliminated both unrunnable modules — before a single
+repair round ran.
+
+**The repair loop added +0.3pp.** It pays on exactly one task
+(`invoice_total`, 87.5% → 91.7%) because most tasks were already at 100%.
+
+**The adversary added nothing measurable.** It genuinely finds divergences the
+generic fuzzer misses — 132 proposed cases exposed 24 of them — but those
+inputs are excluded from the held-out evaluation suite by design, and the
+repairs they prompted did not change the score on cases the agent had not seen.
+
+**The learned memory added nothing.** Identical on all 12 tasks. Memory and
+verification are substitutes rather than complements, and verification wins
+because its evidence is specific to the task in front of you.
+
+So the honest accounting is: **context 26.8 points, apparatus 0.3.** That is
+not the result this project set out to produce, and it is reported first
+because it is the one a reader would most want hidden.
+
+What the apparatus is actually for is the subject of the hot take.
+
+## Known limitations
+
+Listed because a reader will find them anyway, and finding them listed is a
+different experience from finding them hidden.
+
+**The repair loop will not attempt an unrunnable module.** If the first
+translation fails to load, `infra_error` is set and the loop exits immediately.
+That is backwards: a module that will not parse is the *most* fixable failure
+there is, and it was two of the baseline's twelve failures. The advanced arm
+never hit it, so no reported number depends on it — but the gap is real, and
+fixing it properly means re-running the headline experiment, which would
+re-roll a verified result on a sampled model. That trade was not worth making
+this close to the deadline.
+
+**The corpus is twelve functions, authored for this project, Python to
+JavaScript only.** They are realistic and were written before any translation
+existed, but they are not a random sample of production code, and a different
+twelve would give different numbers. Nothing here should be read as a general
+claim about translation accuracy.
+
+**The equivalence relation encodes our judgement.** What counts as "the same"
+across two type systems is a decision, not a fact. It is written down in
+[docs/equivalence.md](docs/equivalence.md), and `--mode strict` exists so a
+sceptical reader can measure how much of the verdict rests on our leniency
+rather than taking our word for it.
+
+**Excluding boundary precision loss is a rule we chose.** It is defensible —
+the value is destroyed before the function runs, and it affects both arms
+identically — but it is a choice, so both the raw and adjusted rates are
+reported side by side and one residual case is deliberately left uncorrected.
+
+**A live run is not bit-reproducible.** The model is sampled and the repair
+loop is closed by measurement, so a different translation leads down a
+different path. This is why the response cache and the translations are
+committed: the *reported* result is reproducible offline even though the model
+is not.
+
+**The learned library skews toward whatever failed most.** Eleven of nineteen
+lessons concern 2^53 and BigInt, because that dominated the observed evidence.
+Memory learned from failure inherits the shape of that failure.
 
 ## Reproducing this
 
@@ -294,20 +346,31 @@ failure, and my near-duplicate filter was too permissive to prevent it.
 
 ## Hot take
 
-Everyone building agents instruments *whether* the check passed. Almost nobody
-instruments *why it failed* with enough precision to act on — and that gap is
-where agentic loops quietly burn money.
+We built an elaborate verification system. It improved the output by **0.3
+percentage points.** A better prompt did the other 26.8.
 
-We watched it happen. Given "these outputs differ", a very capable model
-concluded its own correct code must be at fault and rewrote it twice, breaking
-it both times. Given "these differ because the input was already rounded before
-your function ran", the same evidence stops being a bug report and becomes a
-fact about the interface — which no amount of cleverness inside the function
-can fix.
+The obvious reading is that the loop was a waste. The obvious reading is wrong,
+and the reason is the whole lesson:
 
-The lesson we would take into the next agent: **spend your engineering on the
-oracle's taxonomy, not on the agent's prompt.** Our headline gain came from
-verification rather than from better instructions, and our worst waste came
-from a verifier that was right about *what* and wrong about *why*. A loop that
-can only say pass/fail will always eventually tell a confident model to break
-something that worked.
+**Without the loop we would not have known any of this.** We would have shipped
+"our multi-agent pipeline improved translation quality by 27 points" — true in
+aggregate, and false in every detail that matters. The loop is also what caught
+four defects in our own code: a truncated response scored as a failed
+translation, a boundary artifact blamed on the translator, an ablation
+overwriting the run it was compared against, and a dict-key rule that invented
+failures on correct code. Every one of those would have become a confident
+claim in this README.
+
+So: **a verification loop's value is epistemic before it is corrective.** It
+earns its cost by telling you which of your ideas are real — and most of ours
+were not.
+
+The corollary, learned the expensive way on `diff_lists`: that only works if
+the loop can say *why*, not merely *whether*. Told "these outputs differ", a
+very capable model concluded its own correct code was at fault and rewrote it
+twice, breaking it both times. Told "these differ because the input was already
+rounded before your function ran", the same evidence becomes a fact about the
+interface that no amount of cleverness inside the function can fix.
+
+Instrument attribution, not just detection. Then be willing to publish what it
+tells you, including that your favourite component did nothing.

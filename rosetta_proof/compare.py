@@ -156,6 +156,41 @@ def _canon_key(v) -> str:
     return "o:" + str(v)
 
 
+def _js_key_string(v) -> str:
+    """The string JavaScript would use for this value as an object key.
+
+    `obj[k]` runs ToPropertyKey, so every non-string key becomes a string --
+    and not the string Python would print. `None` is "null", `True` is "true",
+    and an integral float drops its ".0". Getting this wrong invents
+    `missing_key` divergences on translations that are perfectly correct.
+    """
+    k = kind(v)
+    if k == "str":
+        return v
+    if k == "null":
+        return "null"
+    if k == "undef":
+        return "undefined"
+    if k == "bool":
+        return "true" if v else "false"
+    if k == "int":
+        return v["v"]
+    if k == "f64":
+        e = _exact(v)
+        if e == "nan":
+            return "NaN"
+        if e == "inf+":
+            return "Infinity"
+        if e == "inf-":
+            return "-Infinity"
+        f = float(e)
+        # JS prints integral doubles without a fraction, up to 1e21.
+        if f == int(f) and abs(f) < 1e21:
+            return str(int(f))
+        return repr(f)
+    return _canon_key(v)
+
+
 def compare(left, right, mode: str = "pragmatic") -> Verdict:
     """Compare a Python-side tagged value against a JS-side tagged value."""
     notes: list[str] = []
@@ -305,14 +340,13 @@ def _cmp_dict(xs, ys, path, mode, notes) -> Divergence | None:
     """
     lm, coerced = {}, False
     for k, v in xs:
-        ck = _canon_key(k)
         if kind(k) != "str":
             coerced = True
-            # Mirror the coercion JS would have applied, so keys line up.
-            ck = "s:" + (str(int(k["v"])) if kind(k) == "int" else _canon_key(k)[2:])
-        lm[ck] = v
+        # Mirror the coercion JS would have applied, so keys line up.
+        lm["s:" + _js_key_string(k)] = v
 
-    rm = {_canon_key(k): v for k, v in ys}
+    # A JS Map keeps non-string keys, so normalise that side the same way.
+    rm = {"s:" + _js_key_string(k): v for k, v in ys}
 
     if len(lm) < len({_canon_key(k) for k, _ in xs}):
         return Divergence("dict_key_collision", path,
@@ -337,7 +371,7 @@ def _cmp_dict(xs, ys, path, mode, notes) -> Divergence | None:
             return d
 
     for k, v in lm.items():
-        d = _cmp(v, rm[k], f"{path}.{k[2:] if k.startswith('s:') else k}", mode, notes)
+        d = _cmp(v, rm[k], f"{path}.{k[2:]}", mode, notes)
         if d:
             return d
     return None
@@ -349,8 +383,6 @@ def compare_results(pr: dict, jr: dict, mode: str = "pragmatic") -> Verdict:
         return compare(pr["value"], jr["value"], mode)
 
     if pr.get("ok") != jr.get("ok"):
-        thrower, other = ("js", "python") if pr.get("ok") else ("python", "js")
-        err = (jr if pr.get("ok") else pr)["error"]
         return Verdict(False, Divergence(
             "error_vs_value", "",
             _short(pr["value"]) if pr.get("ok") else f"raised {pr['error']['type']}",

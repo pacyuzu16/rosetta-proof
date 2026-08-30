@@ -1,0 +1,25 @@
+{
+  "key": "5e7171d277c8126d3b5465fe79edd743",
+  "tag": "translate:paginate:mem=True",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-30T08:25:41Z",
+  "request": {
+    "system": "You port Python to JavaScript for production systems.\n\nYour output is judged by differential testing: both implementations are run on\nhundreds of generated inputs and every difference in observable behaviour is a\nfailure. Matching the source line by line is worth nothing if the behaviour\ndiverges on an edge case.\n\nPreserve, exactly:\n  - the return value for every input, including its type and structure\n  - which inputs raise, and roughly why (a thrown Error where Python raises)\n  - numeric results, including sign and precision\n  - the treatment of empty, absent and boundary inputs\n\nThe two languages disagree about arithmetic, ordering, text and collections in\nways that are invisible on typical inputs. Reason about where this specific\nfunction touches those seams before you write it.\n\nUse ES module syntax. Export each function under its original name. Reply with\nJavaScript code only, in a single fenced block, with no commentary.",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Translate this Python module to JavaScript.\n\n```python\ndef paginate(total_items, page, per_page):\n    \"\"\"Slice bounds for a 1-indexed page of results.\"\"\"\n    if per_page <= 0:\n        raise ValueError(\"per_page must be positive\")\n    if page < 1:\n        raise ValueError(\"page must be >= 1\")\n    total_pages = (total_items + per_page - 1) // per_page\n    start = (page - 1) * per_page\n    end = min(start + per_page, total_items)\n    return {\"start\": start, \"end\": end,\n            \"total_pages\": total_pages, \"has_next\": page < total_pages}\n\n```\n\nLessons recorded from earlier translations in this run. They were learned from\nobserved failures, so treat them as evidence rather than suggestions:\n\n1. Python ints are arbitrary-precision while JS numbers lose exactness above 2**53; use BigInt for any accumulation (sums, products, price*quantity totals) whose magnitude can exceed Number.MAX_SAFE_INTEGER.\n2. Mixing a float parameter into an integer computation in JS silently keeps everything in double precision; convert such inputs to BigInt (e.g. BigInt(Math.trunc(x))) before combining them with exact integer arithmetic.\n3. Large JS numbers stringify in exponential form (1.261e+17) whereas Python prints full digits; produce exact integer results as BigInt (or a digit string) so serialized output matches Python's."
+      }
+    ],
+    "max_tokens": 8000
+  },
+  "response": {
+    "text": "```js\nfunction isIntLike(x) {\n  return typeof x === 'bigint' || (typeof x === 'number' && Number.isInteger(x));\n}\n\nfunction toBig(x) {\n  return typeof x === 'bigint' ? x : BigInt(x);\n}\n\nfunction floorDivBig(a, b) {\n  let q = a / b;\n  if ((a % b !== 0n) && ((a < 0n) !== (b < 0n))) q -= 1n;\n  return q;\n}\n\nfunction shrink(x) {\n  // Return a Number when exactly representable, otherwise keep BigInt\n  if (x <= 9007199254740991n && x >= -9007199254740991n) return Number(x);\n  return x;\n}\n\nexport function paginate(total_items, page, per_page) {\n  const exact = isIntLike(total_items) && isIntLike(page) && isIntLike(per_page);\n\n  if (exact) {\n    const T = toBig(total_items);\n    const P = toBig(page);\n    const N = toBig(per_page);\n\n    if (N <= 0n) throw new Error(\"per_page must be positive\");\n    if (P < 1n) throw new Error(\"page must be >= 1\");\n\n    const total_pages = floorDivBig(T + N - 1n, N);\n    const start = (P - 1n) * N;\n    const endCand = start + N;\n    const end = endCand < T ? endCand : T;\n\n    return {\n      start: shrink(start),\n      end: shrink(end),\n      total_pages: shrink(total_pages),\n      has_next: P < total_pages\n    };\n  }\n\n  const T = Number(total_items);\n  const P = Number(page);\n  const N = Number(per_page);\n\n  if (N <= 0) throw new Error(\"per_page must be positive\");\n  if (P < 1) throw new Error(\"page must be >= 1\");\n\n  const total_pages = Math.floor((T + N - 1) / N);\n  const start = (P - 1) * N;\n  const endCand = start + N;\n  let end;\n  if (Number.isNaN(endCand) || Number.isNaN(T)) {\n    end = endCand;\n  } else {\n    end = endCand <= T ? endCand : T;\n  }\n\n  return {\n    start: start,\n    end: end,\n    total_pages: total_pages,\n    has_next: P < total_pages\n  };\n}\n```",
+    "input_tokens": 772,
+    "output_tokens": 1796,
+    "latency_s": 21.845,
+    "stop_reason": "end_turn",
+    "retried": false
+  }
+}

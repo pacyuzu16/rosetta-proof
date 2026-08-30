@@ -1,0 +1,25 @@
+{
+  "key": "3ed1a325fc09e6005ccf33fd44a3caea",
+  "tag": "lesson:histogram",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "recorded_at": "2026-08-30T08:28:03Z",
+  "request": {
+    "system": "You write short, transferable lessons for a code translator.\n\nA lesson is one sentence naming the trap and the fix, general enough to help on\na different function and specific enough to act on. Write nothing about the\nparticular function you just saw -- name the language behaviour.\n\nGood:  \"Array.prototype.sort() compares stringified elements by default; pass\n        (a, b) => a - b whenever sorting numbers.\"\nBad:   \"Be careful with sorting in the median function.\"\n\nReply with a JSON array of strings, at most 3. If nothing generalises,\nreply [].",
+    "messages": [
+      {
+        "role": "user",
+        "content": "These divergences were found and then fixed while translating\na Python function to JavaScript:\n\nFailing cases (one per divergence class):\n  input: [9007199254740992, 9007199254740993, 9007199254740994], 3\n    [numeric_value] at [0]: python=1 js=2.0\n\nDivergence classes actually observed: numeric_value.\nWrite lessons only about these. Do not add general advice about behaviour that was not observed here.\n\nWhat should a translator remember next time?"
+      }
+    ],
+    "max_tokens": 1500
+  },
+  "response": {
+    "text": "[\"JavaScript Numbers are IEEE-754 doubles, so integer literals or arithmetic beyond 2**53 silently round (9007199254740993 becomes 9007199254740992); when a Python function may see integers past that magnitude, carry them as BigInt end-to-end rather than Number.\",\n \"Python's int arithmetic is exact and unbounded, so differences, sums, or counts of huge integers that are correct in Python can collapse to 0 or off-by-one in JS floating point; do the comparison/subtraction in BigInt and only convert back to Number when the result is known to be small.\",\n \"Emitting results as JS Numbers can also change their type signature (1 vs 2.0-style float output); with BigInt intermediates, convert deliberately at the boundary so integer-valued outputs stay integers.\"]",
+    "input_tokens": 339,
+    "output_tokens": 332,
+    "latency_s": 7.316,
+    "stop_reason": "end_turn",
+    "retried": false
+  }
+}
